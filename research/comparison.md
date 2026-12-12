@@ -2,6 +2,14 @@
 
 12 December 2026
 
+## Follow-up in Saytrail 1.6
+
+The table below records the 1.5 baseline. Version 1.6 adds study stages and eight-item checks across the catalog, short listening and reading challenges, a seven-day conversation follow-up and a weekly report. It also adds [122 individually credited recordings](../RECORDINGS.md), optional on-device word matching and manual progress transfer. The [usage guide](../README.md) explains how to try them.
+
+The café practice covers 39 courses. Six use short response drills. These are starter activities. They do not establish fluency. Classroom review, broader speaker coverage, more connected passages, independent outcome trials and completion-aware iPhone reminders remain open. No learner tracking service or community sharing was added.
+
+## Comparison at version 1.5
+
 This comparison covers [all 45 Saytrail courses](../CATALOG.md). It focuses on independent learners who want frequent phone practice, understandable examples and a clear next step. It uses public feature descriptions and tests of Saytrail. Subscription tiers and language coverage vary. A feature in the table may be available only in selected courses. There was no head-to-head learning trial.
 
 ## Multilingual practice apps

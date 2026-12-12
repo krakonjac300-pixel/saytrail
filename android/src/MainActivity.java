@@ -7,6 +7,10 @@ import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.speech.SpeechRecognizer;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import java.nio.charset.StandardCharsets;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -26,6 +30,9 @@ public final class MainActivity extends Activity {
     private volatile boolean speechReady;
     private volatile String speechEngine;
     private int generation;
+    private String pendingBackup, recognitionTag;
+    private int recognitionId;
+    private SpeechRecognizer recognizer;
 
     private void run(String code) {
         runOnUiThread(() -> { if(web != null)web.evaluateJavascript(code,null); });
@@ -36,6 +43,34 @@ public final class MainActivity extends Activity {
                 !voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
     }
     private final class Device {
+        @JavascriptInterface public void writeBackup(String json) {
+            runOnUiThread(()->{
+                if(json==null || json.length()>8388608 || web==null || !web.hasWindowFocus())return;
+                pendingBackup=json;
+                chooseBackup(true);
+            });
+        }
+        @JavascriptInterface public void readBackup(){
+            runOnUiThread(()->{if(web!=null && web.hasWindowFocus())chooseBackup(false);});
+        }
+        @JavascriptInterface public boolean canRecognize(){
+            if(Build.VERSION.SDK_INT<31)return false;
+            try{return SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this);}
+            catch(RuntimeException unavailable){return false;}
+        }
+        @JavascriptInterface public void recognize(String lang,int id){
+            runOnUiThread(()->{
+                cancelRecognition();
+                recognitionId=id;
+                recognitionTag=lang;
+                if(web==null || !web.hasWindowFocus() || lang==null || !lang.matches("[A-Za-z-]{2,12}") ||
+                    !canRecognize() || pendingMic!=null){recognitionResult(null); return;}
+                if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},3);
+                else listen();
+            });
+        }
+        @JavascriptInterface public void cancelRecognitionRequest(){runOnUiThread(()->cancelRecognition());}
         @JavascriptInterface public boolean motionAllowed(){
             return android.animation.ValueAnimator.areAnimatorsEnabled();
         }
@@ -116,12 +151,94 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void cancelRecognition(){
+        recognitionTag=null;
+        SpeechRecognizer old=recognizer;
+        recognizer=null;
+        if(old!=null){old.cancel(); old.destroy();}
+    }
+    private void recognitionResult(String text){
+        int id=recognitionId;
+        cancelRecognition();
+        run("window.heard?.("+id+","+(text==null?"null":JSONObject.quote(text))+")");
+    }
+    private void listen(){
+        if(recognitionTag==null || Build.VERSION.SDK_INT<31)return;
+        try {
+            SpeechRecognizer current=SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+            recognizer=current;
+            current.setRecognitionListener(new RecognitionListener(){
+                public void onReadyForSpeech(Bundle p){}
+                public void onBeginningOfSpeech(){}
+                public void onRmsChanged(float v){}
+                public void onBufferReceived(byte[] bytes){}
+                public void onEndOfSpeech(){}
+                public void onPartialResults(Bundle p){}
+                public void onEvent(int type,Bundle p){}
+                public void onError(int code){if(current==recognizer)recognitionResult(null);}
+                public void onResults(Bundle b){
+                    if(current!=recognizer)return;
+                    ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    recognitionResult(words==null || words.isEmpty()?null:words.get(0));
+                }
+            });
+            current.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE,recognitionTag)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true));
+        }catch(RuntimeException failure){recognitionResult(null);}
+    }
+    private void chooseBackup(boolean writing){
+        Intent pick=new Intent(writing?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+        if(writing)pick.putExtra(Intent.EXTRA_TITLE,"saytrail-"+java.time.LocalDate.now()+".json");
+        try {startActivityForResult(pick,writing?20:21);}
+        catch(ActivityNotFoundException e){pendingBackup=null;run("window.onFileResult?.('File picker unavailable.')");}
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=20 && request!=21)return;
+        String backup=pendingBackup;
+        pendingBackup=null;
+        if(result!=RESULT_OK || data==null)return;
+        Uri uri=data.getData();
+        if(uri==null || !"content".equals(uri.getScheme()))return;
+        new Thread(()->{
+            try{
+                if(request==20){
+                    if(backup==null)throw new IOException();
+                    try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                        if(out==null)throw new IOException();
+                        out.write(backup.getBytes(StandardCharsets.UTF_8));
+                    }
+                    run("window.onFileResult?.('Backup saved.')");
+                }else{
+                    ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                    try(InputStream input=getContentResolver().openInputStream(uri)){
+                        if(input==null)throw new IOException();
+                        byte[] block=new byte[8192];
+                        int n;
+                        while((n=input.read(block))!=-1){
+                            if(bytes.size()+n>8388608)throw new IOException();
+                            bytes.write(block,0,n);
+                        }
+                    }
+                    String encoded=android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP);
+                    run("window.onFileResult?.('',new TextDecoder().decode(Uint8Array.from(atob('"+encoded+"'),c=>c.charCodeAt(0))))");
+                }
+            }catch(IOException|RuntimeException e){run("window.onFileResult?.('File unavailable or over 8 MB.')");}
+        }).start();
+    }
     private void permissionResult(){
         run("window.onNotificationPermission?.("+Reminder.allowed(this)+")");
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==1)permissionResult();
+        if(code==3 && recognitionTag!=null){
+            if(results.length==1 && results[0]==PackageManager.PERMISSION_GRANTED)listen();
+            else recognitionResult(null);
+        }
         if(code==2 && pendingMic!=null){
             PermissionRequest request=pendingMic;
             pendingMic=null;
@@ -246,6 +363,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){ run("window.goBack ? window.goBack() : SaytrailAndroid.minimize()"); }
     @Override public void onDestroy(){
+        cancelRecognition();
         if(pendingMic!=null){pendingMic.deny();pendingMic=null;}
         speechReady=false;
         if(speaker!=null)speaker.shutdown();

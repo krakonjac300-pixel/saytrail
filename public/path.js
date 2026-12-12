@@ -66,10 +66,26 @@ export function reviewPlan(stats, today) {
 }
 export function recommendation(stats, today) {
   const path = stats.path
-  if (!path) return null
-  if (path.finished && stats.due.length === 0 && path.extra >= 0)
+  if (!path || path.finished) {
+    if (stats.due.length && reviewPlan(stats, today).count)
+      return {
+        action: 'review',
+        title: 'Recall first',
+        label: 'Start review',
+        detail: 'Review missed items before the next lesson.',
+      }
+    if (stats.plan && !stats.plan.finished && stats.plan.next === undefined)
+      return {
+        action: 'guideCheck',
+        title: 'Stage check',
+        label: 'Check myself',
+        detail: 'Recall eight items. Aim for seven without hints.',
+      }
+    if (!path) return null
+  }
+  if (path.finished && path.extra >= 0)
     return {
-      action: 'unit:' + path.extra,
+      action: 'unit:' + (stats.plan?.next ?? path.extra),
       title: 'Keep exploring',
       detail: 'Start a new topic from the lesson library.',
       label: 'Next lesson',

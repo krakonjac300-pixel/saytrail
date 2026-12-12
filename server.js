@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { validPathSession } from './public/path.js'
+import { mergeBackup, validSession, maxBackup } from './public/backup.js'
 import { courses } from './public/courses.js'
 import { day, reminderStage, message } from './public/core.js'
 
@@ -28,6 +28,13 @@ const types = {
   woff2: 'font/woff2',
 }
 const assets = [
+  'backup.js',
+  'transfer.js',
+  'guide.js',
+  'dialogues.js',
+  'conversation.js',
+  'speaking.js',
+  'recordings.js',
   'topics.js',
   'library.js',
   'recorder.js',
@@ -71,30 +78,6 @@ function validPrefs(p) {
     p.saved.every((k) => typeof k === 'string' && /^[a-z]{2,3}:\d+$/.test(k))
   )
 }
-function validSession(s) {
-  const c = courses[s.lang]
-  return (
-    typeof s.lang === 'string' &&
-    Object.hasOwn(courses, s.lang) &&
-    typeof s.id === 'string' &&
-    /^[a-f0-9-]{36}$/.test(s.id) &&
-    (s.unit === null || (Number.isInteger(s.unit) && c.units[s.unit])) &&
-    Array.isArray(s.answers) &&
-    s.answers.length > 0 &&
-    s.answers.length <= 8 &&
-    new Set(s.answers.map((x) => x.i)).size === s.answers.length &&
-    s.answers.every(
-      (x) =>
-        Number.isInteger(x.i) &&
-        c.items[x.i] &&
-        typeof x.ok === 'boolean' &&
-        typeof x.typed === 'boolean' &&
-        (s.unit === null || Math.floor(x.i / 4) === s.unit),
-    ) &&
-    (s.unit === null || s.answers.length === 4) &&
-    validPathSession(s, c)
-  )
-}
 export function createApp({ file = ':memory:', port = 4347, mail = null, now = () => new Date() } = {}) {
   const db = new DatabaseSync(file)
   const origin = 'http://127.0.0.1:' + port
@@ -103,7 +86,7 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
  CREATE TABLE IF NOT EXISTS notices(date TEXT,channel TEXT,status TEXT,ts INTEGER,PRIMARY KEY(date,channel));`)
   const all = () =>
     db
-      .prepare('SELECT json FROM lessons ORDER BY rowid')
+      .prepare("SELECT json FROM lessons ORDER BY json_extract(json,'$.ts'), rowid")
       .all()
       .map((row) => JSON.parse(row.json))
   const prefs = () => ({
@@ -197,12 +180,24 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
       req.setEncoding('utf8')
       for await (const part of req) {
         body += part
-        if (body.length > 32000) return json({}, 413)
+        if (body.length > (req.url === '/restore' ? maxBackup : 32000)) return json({}, 413)
       }
       const data = JSON.parse(body),
         time = now(),
         date = day(time)
-      if (req.url === '/prefs') {
+      if (req.url === '/restore') {
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          const merged = mergeBackup(snapshot(), data)
+          const insert = db.prepare('INSERT INTO lessons VALUES(?,?)')
+          for (const session of merged.added) insert.run(session.id, JSON.stringify(session))
+          db.prepare('INSERT OR REPLACE INTO prefs VALUES(1,?)').run(JSON.stringify(merged.prefs))
+          db.exec('COMMIT')
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+      } else if (req.url === '/prefs') {
         const current = prefs()
         if (Object.keys(data).some((k) => !Object.hasOwn(defaults, k))) return json({}, 400)
         const next = { ...current, ...data }

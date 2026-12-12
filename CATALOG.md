@@ -1,8 +1,8 @@
-# Course library in Saytrail 1.5
+# Course library in Saytrail 1.6
 
 There are 23,451 four-item lessons in 45 courses. In version 1.4 there were 420. The original items and IDs remain in place. All extra lessons are available from Explore. You can search by word, phrase or topic.
 
-Of the 45 courses, 29 now have at least 500 lessons, 39 have at least 200 and 43 have at least 100. Only Slovenian has a separate guided 28-week plan. Counts describe practice opportunities. They do not measure unique vocabulary, hours of instruction or proficiency.
+Of the 45 courses, 29 now have at least 500 lessons, 39 have at least 200 and 43 have at least 100. All courses have study stages and recall checks. Slovenian also has a separate guided 28-week plan. Counts describe practice opportunities. They do not measure unique vocabulary, hours of instruction or proficiency.
 
 The sentence and picture columns count added study items by source. A sentence pair may be a short expression. Other items include dictionary glosses and names for dates, places and languages. Speech tags identify the requested variety. Voice availability depends on the device. See [sources and review limits](CONTENT.md#supplemental-data) and [the competitive comparison](research/comparison.md).
 

@@ -1998,6 +1998,79 @@ button:active {
   background: #e4f0ff;
   border-color: #245de1;
 }
+.guide .track {
+  margin: 12px 0;
+}
+.guide .line small {
+  color: #1854ba;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.guide h3 {
+  margin: 6px 0;
+}
+.guide p {
+  margin-bottom: 0;
+}
+.guide button.wide {
+  margin-top: 12px;
+}
+#speechPanel p,
+#turns p,
+#wordResult {
+  overflow-wrap: anywhere;
+}
+#sayForm input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#sayForm .actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+#sayForm .actions button {
+  flex: 1;
+}
+#turns {
+  max-height: 200px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+#turns.transcript {
+  max-height: none;
+}
+#turns p {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 16px;
+  max-width: 90%;
+  font-size: 15px;
+}
+#turns .myLine {
+  align-self: flex-end;
+  background: #2056c7;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+#turns .theirLine {
+  align-self: flex-start;
+  background: #ebf3ff;
+  color: #16345d;
+  border-bottom-left-radius: 4px;
+}
+#wordCheck,
+#freeChat {
+  margin-top: 12px;
+}
+#wordResult {
+  margin-top: 9px;
+}
+#fileStatus {
+  font-size: 14px;
+}
 .recordPanel {
   padding: 14px;
   border: 1px solid #ccdcf3;

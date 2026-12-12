@@ -1,3 +1,12 @@
+import { recordings } from './recordings.js'
+
+export function clips(course) {
+  return Object.values(recordings[course.id] || {})
+}
+export function clipFor(course, text) {
+  const rows = recordings[course.id]
+  return rows && Object.hasOwn(rows, text) ? rows[text] : null
+}
 // Only return voices appropriate for this course. A matching locale is not a pronunciation review.
 const aliases = { iw: 'he', in: 'id', ji: 'yi', cmn: 'zh' }
 function locale(tag) {
@@ -86,6 +95,7 @@ export function pronunciation(device, host, report) {
     selection,
     utterance,
     callback,
+    recording,
     serial = 0
   const overrides = new Map()
   const storageKey = (id) => 'saytrail.voice.v1.' + id
@@ -115,6 +125,11 @@ export function pronunciation(device, host, report) {
   }
   function stop() {
     serial++
+    if (recording) {
+      recording.audio.pause()
+      host.URL.revokeObjectURL(recording.url)
+      recording = null
+    }
     utterance = null
     const notify = callback
     callback = null
@@ -142,6 +157,10 @@ export function pronunciation(device, host, report) {
   }
   function ended(id, success = true) {
     if (id !== serial) return
+    if (recording) {
+      host.URL.revokeObjectURL(recording.url)
+      recording = null
+    }
     serial++
     utterance = null
     const notify = callback
@@ -150,8 +169,10 @@ export function pronunciation(device, host, report) {
   }
   function play(target, text, slow = false, onComplete) {
     stop()
-    const chosen = choices(target).voice
-    if (!chosen) {
+    const config = choices(target)
+    const chosen = config.voice
+    const clip = config.selection === 'auto' && host.Audio ? clipFor(target, text) : null
+    if (!chosen && !clip) {
       onComplete?.(false)
       return report('Choose a matching voice in Pronunciation.')
     }
@@ -160,6 +181,18 @@ export function pronunciation(device, host, report) {
     const rate = slow ? 0.76 : 1
     const words = spokenText(target, text)
     try {
+      if (clip) {
+        const bytes = Uint8Array.from(host.atob(clip.data), (c) => c.charCodeAt(0))
+        const audio = new host.Audio()
+        const url = host.URL.createObjectURL(new Blob([bytes], { type: 'audio/' + clip.format }))
+        recording = { url, audio }
+        audio.src = url
+        audio.playbackRate = rate
+        audio.onended = () => ended(id)
+        audio.onerror = () => failed(id)
+        audio.play().catch(() => failed(id))
+        return
+      }
       if (device) {
         if (!device.speakVoice(chosen.raw.voiceURI, chosen.name, chosen.lang, chosen.online, words, rate, id))
           failed(id)

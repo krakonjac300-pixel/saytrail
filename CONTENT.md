@@ -24,7 +24,7 @@ The fictional-language vocabulary is experimental. Seek a rights review before c
 
 The [catalog](CATALOG.md) lists the original course sizes and additional lessons. Each entry in the bundled library has a word or phrase, a cue and a source field. Attribution travels with the web files, source code and Android package. Open a word in Pronunciation to see its source.
 
-* T followed by two sentence IDs and author names marks a linked pair from [Tatoeba](https://tatoeba.org/en/downloads), including selections via [Charles Kelly's ManyThings files](https://www.manythings.org/anki/). The first ID identifies the English sentence. For example, use the number in place of ID at `https://tatoeba.org/en/sentences/show/ID`. These texts are credited to the named contributors under [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/). The app normalizes whitespace and Unicode, groups examples by theme and reverses the prompts for English. No Tatoeba audio is included.
+* T followed by two sentence IDs and author names marks a linked pair from [Tatoeba](https://tatoeba.org/en/downloads), including selections via [Charles Kelly's ManyThings files](https://www.manythings.org/anki/). The first ID identifies the English sentence. For example, use the number in place of ID at `https://tatoeba.org/en/sentences/show/ID`. These texts are credited to the named contributors under [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/). The app normalizes whitespace and Unicode, groups examples by theme and reverses the prompts for English. Separately licensed recordings from Tatoeba and Lingua Libre are listed by speaker and source in [recording credits](RECORDINGS.md).
 * Picture keys and C mark labels selected from [Unicode CLDR 48](https://unicode.org/Public/cldr/48/), including calendar, place and language names. Unicode License v3 and the copyright notice are included in [the data file](public/library.js). Pictures use the device's emoji fonts. A label describes the image and may include an adjective.
 * W marks simplified glosses from [English Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) via [Kaikki and Wiktextract](https://kaikki.org/dictionary/). See each headword's page history for contributors. The adapted dictionary material is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app selects senses, shortens glosses, normalizes text and groups words. Some headwords have other meanings.
 * O marks additional High Valyrian study prompts. See the reference above.
@@ -35,13 +35,19 @@ The expansion uses selected source subsets. English cue filtering, topic assignm
 
 Append a new topic with a multiple of four items to the end of the course in public/library.js. The first 420 lessons are stored separately and must retain their size and order to preserve saved IDs. Each topic needs a title, text, prompts and source keys. The UI derives icons and descriptions. The UI generates recognition and reverse questions. Existing situation drills refer to original material only. Check course eligibility before sharing situations between languages. Run the tests and verify both directions in the browser.
 
+## Practice material in version 1.6
+
+The general plan rotates through the start of each topic before revisiting it. The original Slovenian weekly path remains separate. These stages organize practice and recall. Topic order is not a validated difficulty scale.
+
+The café dialogues and coaching notes in public/dialogues.js are original drafts. The other six courses use existing examples for the response and number challenges. A match means that the learner reproduced an accepted sample. A fluent speaker may offer a different correct answer. The optional local model can generate mistakes. Its replies do not enter the course or affect learner scores.
+
 ## Pronunciation review
 
 The automated tests check voice routing for all 45 courses, preservation of characters and the text sent to speech engines. They cannot validate how a device pronounces that text. Android reports [voice quality and network requirements](https://developer.android.com/reference/android/speech/tts/Voice). Browsers report [whether the service runs locally](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService).
 
 To review a course, run `node review-speech.mjs review-sl.csv sl` or omit the course ID to get all examples. The generated UTF-8 worksheet starts with every item marked Unreviewed. Use a fresh filename for each export.
 
-1. Ask a fluent speaker familiar with the course variety to open Pronunciation and use the matching example number. Tapping the phrasebook text jumps to an item. The last 56 examples for Slovenian are weekly readings and model answers.
+1. Ask a fluent speaker familiar with the course variety to open Pronunciation and use the matching example number. Tapping the phrasebook text jumps to an item. The last 56 numbered examples for Slovenian are weekly readings and model answers. Unnumbered rows come from the guided conversations in Practice. Check both reply variants. A recording URL identifies a contributor clip available in Automatic mode.
 2. Record device, engine and voice. Listen at both speeds. Check word stress, vowels, names, tone, homographs, numbers and phrasing. Compare questionable readings with a reliable dictionary or a second fluent speaker.
 3. Record an acceptable reading or a specific correction in the notes. When reporting an issue, include the course, example, intended reading and voice name. Omit personal device identifiers and learner data. Recheck corrections on the same engine and another supported engine.
 

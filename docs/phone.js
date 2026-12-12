@@ -1,3 +1,4 @@
+import { mergeBackup } from './backup.js'
 import { day, analyze } from './core.js'
 import { courses } from './courses.js'
 
@@ -14,6 +15,10 @@ const defaults = {
 }
 export function localRequest(path, data, storage = phone) {
   const profile = JSON.parse(storage.readProfile() || 'null') || { sessions: [], prefs: { ...defaults } }
+  if (path === 'restore') {
+    const { sessions, prefs } = mergeBackup(profile, data)
+    Object.assign(profile, { sessions, prefs })
+  }
   const prefs = profile.prefs,
     now = new Date(),
     date = day(now)
@@ -34,8 +39,13 @@ export function localRequest(path, data, storage = phone) {
       name: course.name,
       lesson: progress.path?.repair
         ? 'Practice mistakes'
-        : course.units[progress.next]?.[0] ||
-          (progress.path && !progress.path.finished ? 'Week ' + (progress.path.index + 1) + ' check' : ''),
+        : (!progress.path || progress.path.finished) &&
+            progress.plan &&
+            !progress.plan.finished &&
+            progress.plan.next === undefined
+          ? 'Stage check'
+          : course.units[progress.next]?.[0] ||
+            (progress.path && !progress.path.finished ? 'Week ' + (progress.path.index + 1) + ' check' : ''),
       due: queue,
       last: profile.sessions[profile.sessions.length - 1]?.date || '',
     }

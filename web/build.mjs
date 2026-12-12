@@ -5,6 +5,13 @@ import { Resvg } from '@resvg/resvg-js'
 const files = new Map()
 for (const path of [
   'app.js',
+  'backup.js',
+  'transfer.js',
+  'guide.js',
+  'dialogues.js',
+  'conversation.js',
+  'speaking.js',
+  'recordings.js',
   'topics.js',
   'library.js',
   'recorder.js',

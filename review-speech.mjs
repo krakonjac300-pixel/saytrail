@@ -1,5 +1,6 @@
 import { courses } from './public/courses.js'
-import { spokenText } from './public/speech.js'
+import { scenario } from './public/conversation.js'
+import { clipFor, spokenText } from './public/speech.js'
 import { writeFileSync } from 'node:fs'
 
 const [, , file, id] = process.argv
@@ -18,18 +19,43 @@ const rows = [
     'Voice',
     'Review status',
     'Notes',
+    'Contributor',
+    'Recording URL',
+    'License',
   ],
 ]
 for (const course of id ? [courses[id]] : Object.values(courses)) {
   let n = 0
   function add(text, kind) {
-    rows.push([course.name, course.tag, ++n, kind, text, spokenText(course, text), '', '', 'Unreviewed', ''])
+    const clip = clipFor(course, text)
+    rows.push([
+      course.name,
+      course.tag,
+      kind === 'Conversation' ? '' : ++n,
+      kind,
+      text,
+      spokenText(course, text),
+      '',
+      '',
+      'Unreviewed',
+      '',
+      clip?.speaker || '',
+      clip?.url || '',
+      clip?.license || '',
+    ])
   }
   for (const item of course.items) add(item.word, 'Lesson')
   for (const week of course.weeks || []) {
     add(week.passage, 'Reading')
     add(week.model, 'Model answer')
   }
+  const lines = new Set()
+  for (const visit of [0, 1])
+    for (const turn of scenario(course, visit)) {
+      if (turn.line) lines.add(turn.line)
+      lines.add(turn.model)
+    }
+  for (const line of lines) add(line, 'Conversation')
 }
 function cell(value) {
   const text = String(value)

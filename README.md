@@ -6,7 +6,16 @@ Practice 45 languages with 23,451 short lessons, picture vocabulary and spaced r
 
 Open **Today** or **Practice** and tap **Explore**. Search by topic, word or phrase. Each lesson introduces four items. After finishing one, return to that topic and choose **Check my recall**. It draws up to eight studied items, prioritizing lower review levels. A quiz counts as practice. It does not certify proficiency.
 
-Slovenian includes 493 lessons. The [28-week learning plan](COURSE.md) has 140 guided lessons, checkpoints and speaking and writing tasks. The other 353 are independent practice. Open them at any time without skipping the guided checks.
+Slovenian includes 493 lessons. The [28-week learning plan](COURSE.md) has 140 guided lessons, checkpoints and speaking and writing tasks. The other 353 are grouped into 71 extra stages in **Practice**. Open them at any time without skipping the weekly checks.
+
+## Study and check your progress
+
+Each course has a plan. The 4,671 stages cover all lessons outside the Slovenian weekly plan. A stage normally includes five lessons. The app alternates topics after the introductory units. Complete the stage, then answer eight questions. Seven first-try correct answers move you on. Earlier material returns in later checks. **Explore** stays open for independent study.
+
+* **Practice > Conversation practice** offers three turns with optional examples. There are café exchanges in 39 courses and short recall prompts in the other six. Try a follow-up after seven days. The score counts independent matches to example replies. Other wording can be valid. Compatible browsers with an installed model can also offer unscored [on-device AI conversation](https://developer.chrome.com/docs/ai/prompt-api). The Android app includes guided practice without requiring a model.
+* **Listen for details** asks you to follow two orders or recognize a short code. Reveal the text at any time. A transcript is provided when audio is unavailable.
+* **Progress** shows practice days, lessons, checks and first-try accuracy for the last seven days in the selected course. Compare your first conversation with the follow-up. Saytrail saves the score and session details. It discards the chat text.
+* **Settings > Export progress** saves your sessions and bookmarks to a private JSON file. On a second device, select **Import backup** and confirm the preview. The app skips duplicate session IDs, keeps existing bookmarks and leaves reminders and voice settings alone. The transfer limit is 8 MB. Keep the file private and make a backup before uninstalling.
 
 [Open Saytrail](https://krakonjac300-pixel.github.io/saytrail/) · [Download for Android](https://github.com/krakonjac300-pixel/saytrail/releases/latest/download/Saytrail.apk) · [Releases and checksums](https://github.com/krakonjac300-pixel/saytrail/releases)
 
@@ -32,9 +41,9 @@ The package uses local Android alarms and a local WebView with bundled assets. N
 
 Open **Settings** or **Practice** and select **Pronunciation**. Pick a voice and compare the same example at **Normal** and **Slow** speeds. Tap the text of any phrase in a lesson introduction or the phrasebook to open its example. In a listening exercise you can switch voices, retry with Listen or choose Read instead without leaving the session.
 
-Automatic selects a matching voice reported as local. It prioritizes quality metadata and names such as Enhanced, Premium or Natural. These are selection hints. An online voice requires an explicit selection and may send lesson text to its provider. Your choice is saved separately for each course on this device. If a selected voice disappears, pick another or return to Automatic. To enable more voices, check the device's speech settings, return to the app and tap **Check again**.
+Automatic plays a matching [contributor recording](RECORDINGS.md) first. There are 122 offline recordings across 11 languages, including 22 Slovenian examples. Find these under **Practice > Recorded examples**. For other items Automatic selects a matching voice reported as local. It prioritizes quality metadata and names such as Enhanced, Premium or Natural. These are selection hints. An online voice requires an explicit selection and may send lesson text to its provider. Your choice is saved separately for each course on this device. If a selected voice disappears, pick another or return to Automatic. To enable more voices, check the device's speech settings, return to the app and tap **Check again**.
 
-Voice availability varies by device, language and region. Some courses may only support text on your device. When a voice is available, **Listen to all four** plays the lesson in order and highlights each item. In **Say it back**, you can allow microphone access, make a clip up to 15 seconds long and compare it with the example. The clip stays in memory and clears when deleted, replaced, or when you close the panel or change examples. Recording requires a compatible browser on HTTPS or localhost, or a supported Android WebView. Saytrail does not grade your accent. Speech is synthetic and has not been certified by native speakers. See [pronunciation review](CONTENT.md#pronunciation-review).
+Voice availability varies by device, language and region. Some courses may only support text on your device. When a voice is available, **Listen to all four** plays the lesson in order and highlights each item. In **Say it back**, you can allow microphone access, make a clip up to 15 seconds long and compare it with the example. The clip stays in memory and clears when deleted, replaced, or when you close the panel or change examples. Recording requires a compatible browser on HTTPS or localhost, or a supported Android WebView. Saytrail does not grade your accent. On supported devices, **Check my words** uses on-device recognition to compare what it heard with the model text. It may require an offline language pack. Recognition errors and acceptable variants can affect the result. Pronunciation has not been independently certified. See [pronunciation review](CONTENT.md#pronunciation-review).
 
 ## Lesson effects
 
@@ -60,7 +69,7 @@ The lesson order favors phrases and situations a beginner can reuse. This interp
 
 * 45 courses with 93,804 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
 * The original 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
-* Audio relies on voices offered by the browser. Some voices can use network services. No matching voice means text practice only. This version does not evaluate pronunciation.
+* Items without a recording or matching device voice support text practice. An explicitly selected online voice may use a network service.
 * Use the displayed wording in typing mode. It tolerates basic punctuation and whitespace. Accents matter and Klingon preserves case. Alternative valid translations may require manual review.
 
 ## Slovenian
@@ -73,7 +82,7 @@ On day six, aim for seven correct first answers out of eight, including the read
 
 Every completed lesson or practice session counts toward the daily goal. One completed session protects the streak. Leaving partway through discards that session. Wrong answers recur before completion. A phrase needs both directions correct on first attempt in a regular lesson. A hint counts as needing review. A missed phrase is due immediately. Successful scheduled reviews advance to 1, 3, 7, 14 and 30 local calendar days. Extra correct practice leaves the schedule in place. Delayed recall measures typed attempts on due phrases studied on an earlier date. The daily goal and streak are shared across languages. Course coverage, recall and mistakes are per language.
 
-Desktop progress is in `data/learning.sqlite`, created on first run. All browsers pointed at this server share that profile. Use **Settings** to export progress as JSON for inspection. To move progress, stop the server and copy the data folder into a fresh copy. The ZIP does not contain any learner records. Anyone with access to the computer and the local address can see the profile. Do not expose this service to the internet.
+Desktop progress is in `data/learning.sqlite`, created on first run. All browsers pointed at this server share that profile. Use **Settings** to export progress and merge a backup. For a full desktop migration including local settings, stop the server and copy the data folder into a fresh copy. The ZIP does not contain any learner records. Anyone with access to the computer and the local address can see the profile. Do not expose this service to the internet.
 
 ## Desktop reminders
 
@@ -117,7 +126,7 @@ Issues and pull requests are welcome. For course corrections, include the course
 
 ## License
 
-Original Saytrail code, artwork and original lessons use the [MIT license](LICENSE). Supplemental data in `public/library.js` and `docs/library.js` has separate terms. See the [data credits and licenses](CONTENT.md#supplemental-data) and embedded notices. See [Font-License.txt](Font-License.txt), [Icons-License.txt](Icons-License.txt) and [Vis-License.txt](graphify-out/Vis-License.txt) for bundled third-party materials. External articles and linked sites retain their own terms.
+Original Saytrail code, artwork and original lessons use the [MIT license](LICENSE). The recordings embedded in `public/recordings.js` and `docs/recordings.js` retain their [individual licenses and credits](RECORDINGS.md). Supplemental data in `public/library.js` and `docs/library.js` has separate terms. See the [data credits and licenses](CONTENT.md#supplemental-data) and embedded notices. See [Font-License.txt](Font-License.txt), [Icons-License.txt](Icons-License.txt) and [Vis-License.txt](graphify-out/Vis-License.txt) for bundled third-party materials. External articles and linked sites retain their own terms.
 
 ## Research and testing
 

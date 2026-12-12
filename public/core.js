@@ -1,4 +1,5 @@
 import { coursePath, recommendation } from './path.js'
+import { studyPlan } from './guide.js'
 export function day(now = new Date()) {
   return [
     now.getFullYear(),
@@ -50,8 +51,14 @@ export function analyze(course, sessions, today = day()) {
   const sorted = Object.values(cards).sort((a, b) => a.next.localeCompare(b.next) || a.level - b.level)
   const due = sorted.filter((x) => x.next <= today).map((x) => x.i)
   const path = course.weeks ? coursePath(course, completed, history) : null
-  const next = path ? path.next : course.units.findIndex((_, i) => !completed.has(i))
-  return { path, completed, cards, sorted, due, next, history, attempts, correct, recall, remembered }
+  const plan = course.sections ? studyPlan(course, { completed, history }) : null
+  const next =
+    path && !path.finished
+      ? path.next
+      : plan
+        ? (plan.next ?? -1)
+        : course.units.findIndex((_, i) => !completed.has(i))
+  return { path, plan, completed, cards, sorted, due, next, history, attempts, correct, recall, remembered }
 }
 export function normalize(value, id) {
   const text = value
