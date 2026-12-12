@@ -28,6 +28,9 @@ const types = {
   woff2: 'font/woff2',
 }
 const assets = [
+  'topics.js',
+  'library.js',
+  'recorder.js',
   'index.html',
   'phone.js',
   'effects.js',
@@ -166,7 +169,7 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     )
     res.setHeader('X-Content-Type-Options', 'nosniff')
     function json(data, code = 200) {

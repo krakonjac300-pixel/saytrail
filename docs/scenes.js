@@ -153,7 +153,7 @@ const situations = [
   ],
 ]
 export function scenes(course) {
-  if (course.id === 'en' || course.items.length < 24) return []
+  if (course.id === 'en' || course.coreLength < 6) return []
   if (course.id === 'sl')
     return [
       ...situations.map((row) =>
@@ -161,7 +161,7 @@ export function scenes(course) {
       ),
       ...localScenes,
     ]
-  return situations.filter(([start]) => start + 4 <= course.items.length)
+  return situations.filter(([start]) => start + 4 <= course.coreLength * 4)
 }
 export function calendar(prefs, now) {
   const weekdays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']

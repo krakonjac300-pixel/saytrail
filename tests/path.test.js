@@ -32,7 +32,8 @@ function attempt(stats, correct = 6, reading = true, gap = true) {
 }
 test('Every week has a topic, unique questions, a passage, a prompt and a model', () => {
   assert.equal(sl.weeks.length, 28)
-  assert.equal(sl.units.length, 140)
+  assert.equal(sl.coreLength, 140)
+  assert.equal(sl.units.length, 493)
   const indices = sl.weeks.flatMap((w) => w.lessons)
   assert.equal(new Set(indices).size, 140)
   assert.ok(indices.every((i) => sl.units[i] && sl.tips[i]))
@@ -110,7 +111,10 @@ test('All 28 weeks unlock sequentially, with increasing typed work and cumulativ
   assert.ok(result.path.finished)
   assert.equal(result.path.passed, 28)
   assert.equal(result.sorted.length, 560)
-  assert.equal(recommendation(result, day).action, 'review')
+  assert.equal(recommendation(result, day).action, 'unit:140')
+  assert.equal(recommendation(state([...sessions, lesson(140)]), day).action, 'unit:141')
+  const due = analyze(sl, sessions, shift(day, 1))
+  assert.equal(recommendation(due, shift(day, 1)).action, 'review')
 })
 test('Review is recommended before new work, with no delay-based lock', () => {
   const sessions = [lesson(0)]

@@ -1,6 +1,6 @@
 # Course notes
 
-This is a new introductory curriculum. The catalog includes the 44 targets identified in the [research notes](research/findings.md) plus a new Slovenian course. Slovenian has 140 units with 560 entries and 21 situation drills, including six local scenarios. Its language tag is sl-SI. Greeting references include the [Slovenian tourism board](https://www.slovenia.info/en/stories/learn-about-the-people-of-slovenia) and [Slovene common expressions](https://www.slov.si/sft/common.htm). The original course still needs fluent-speaker review. English serves as the prompt language except when learning English. Each target has original lists and practice logic. The course matrix, third-party exercises, original app text and audio were not copied into the product.
+This is a new introductory curriculum. The catalog includes the 44 targets identified in the [research notes](research/findings.md) plus a new Slovenian course. The guided Slovenian course has 140 units with 560 entries and 21 situation drills, including six local scenarios. Its language tag is sl-SI. Greeting references include the [Slovenian tourism board](https://www.slovenia.info/en/stories/learn-about-the-people-of-slovenia) and [Slovene common expressions](https://www.slov.si/sft/common.htm). The original course still needs fluent-speaker review. English serves as the prompt language except when learning English. Each target has original lists and practice logic. The course matrix, third-party exercises, original app text and audio were not copied into the product.
 
 The Slovenian path keeps the original 96 entries at their previous indices. The course adds 116 lessons, weekly readings, sentence completion and open responses. The [University of Ljubljana exam overview](https://www.centerslo.si/en/exams/slovene-language-exams/the-basic-level-exam/) informed the mix of skills. The [Greenberg reference grammar](https://fran.si/slovnice-in-pravopisi/pdf/2006Greenberg.pdf) provides background on forms and cases. This independent practice course has no exam affiliation or certified level. The weekly texts, questions and model responses are original drafts.
 
@@ -18,11 +18,22 @@ The following sources informed checks of individual words and number forms. They
 * [Klingon Language Institute](https://www.kli.org/about-klingon/klingon-phrases/) and [numbers](https://omniglot.com/language/numbers/klingon.htm)
 * [High Valyrian words](https://dedalvs.com/work/house-of-the-dragon/misc/hv_glyph_list_newer.pdf) and [numbers](https://www.omniglot.com/language/numbers/highvalyrian.htm)
 
-Keep fictional-language tracks in local evaluation pending rights review. See the [Dentons memo on constructed languages](https://conlang.org/cms/wp-content/uploads/Dentons-Conlang-Memo-public-version.pdf).
+The fictional-language vocabulary is experimental. Seek a rights review before commercial use. See the [Dentons memo on constructed languages](https://conlang.org/cms/wp-content/uploads/Dentons-Conlang-Memo-public-version.pdf).
+
+## Supplemental data
+
+The [catalog](CATALOG.md) lists the original course sizes and additional lessons. Each entry in the bundled library has a word or phrase, a cue and a source field. Attribution travels with the web files, source code and Android package. Open a word in Pronunciation to see its source.
+
+* T followed by two sentence IDs and author names marks a linked pair from [Tatoeba](https://tatoeba.org/en/downloads), including selections via [Charles Kelly's ManyThings files](https://www.manythings.org/anki/). The first ID identifies the English sentence. For example, use the number in place of ID at `https://tatoeba.org/en/sentences/show/ID`. These texts are credited to the named contributors under [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/). The app normalizes whitespace and Unicode, groups examples by theme and reverses the prompts for English. No Tatoeba audio is included.
+* Picture keys and C mark labels selected from [Unicode CLDR 48](https://unicode.org/Public/cldr/48/), including calendar, place and language names. Unicode License v3 and the copyright notice are included in [the data file](public/library.js). Pictures use the device's emoji fonts. A label describes the image and may include an adjective.
+* W marks simplified glosses from [English Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) via [Kaikki and Wiktextract](https://kaikki.org/dictionary/). See each headword's page history for contributors. The adapted dictionary material is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app selects senses, shortens glosses, normalizes text and groups words. Some headwords have other meanings.
+* O marks additional High Valyrian study prompts. See the reference above.
+
+The expansion uses selected source subsets. English cue filtering, topic assignment and deduplication are automated. Native speakers have not checked all these pairings. A single expected answer may reject another valid translation. Some Wu examples may reflect different local usage. Report the course, lesson, displayed example and correction. Avoid sending personal recordings.
 
 ## Adding a lesson
 
-Append four items to the appropriate course in public/courses.js, keeping existing IDs stable. Each new unit needs a title, an icon ID available in icons.svg and a short description. Make sure the related hints match. The UI generates recognition and reverse questions. Add an optional situation with four distinct cues in public/scenes.js. Check course eligibility before sharing situations between languages. Run the tests and verify both directions in the browser.
+Append a new topic with a multiple of four items to the end of the course in public/library.js. The first 420 lessons are stored separately and must retain their size and order to preserve saved IDs. Each topic needs a title, text, prompts and source keys. The UI derives icons and descriptions. The UI generates recognition and reverse questions. Existing situation drills refer to original material only. Check course eligibility before sharing situations between languages. Run the tests and verify both directions in the browser.
 
 ## Pronunciation review
 

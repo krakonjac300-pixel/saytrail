@@ -1927,3 +1927,120 @@ button:active {
 .listenOptions .link {
   min-height: 44px;
 }
+.explore {
+  margin: 12px 0;
+  background: #edf4ff;
+  color: #174eae;
+  border-color: #bed5fa;
+}
+.explore small,
+.topic small {
+  color: #465f82;
+}
+.topic {
+  border-bottom: 1px solid #dfe7ef;
+}
+.topic summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+.topic summary::-webkit-details-marker {
+  display: none;
+}
+.topic summary::after {
+  content: '+';
+  color: #245de1;
+  font-weight: 800;
+}
+.topic[open] summary::after {
+  content: '−';
+}
+.topic summary span {
+  font-size: 24px;
+  width: 32px;
+  text-align: center;
+  color: #245de1;
+}
+.topic summary b {
+  flex: 1;
+}
+.topic .stack {
+  padding-bottom: 14px;
+}
+.topic .row {
+  padding: 10px;
+  gap: 8px;
+}
+.topic .tile {
+  display: none;
+}
+.topic .row small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.credits {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  margin-top: 16px;
+  color: #496180;
+}
+.credits summary {
+  cursor: pointer;
+}
+.picture {
+  font-size: 28px;
+}
+.phrase.speaking {
+  background: #e4f0ff;
+  border-color: #245de1;
+}
+.recordPanel {
+  padding: 14px;
+  border: 1px solid #ccdcf3;
+  border-radius: 16px;
+  background: #f5f9ff;
+}
+.recordPanel h3 {
+  margin-top: 0;
+}
+.recordPanel audio {
+  width: 100%;
+  margin-top: 12px;
+}
+.recordPanel small {
+  display: block;
+  line-height: 1.5;
+  color: #3a5480;
+}
+.speechSample [hidden],
+.recordPanel [hidden] {
+  display: none;
+}
+#findLesson {
+  width: 100%;
+  margin: 0 0 6px;
+}
+.phrase b,
+.phrase small,
+.choices span,
+.spoken,
+.prompt,
+.row .grow {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .phrase:has(.picture) {
+    padding: 9px 5px;
+    gap: 4px;
+  }
+  .topic .lesson .green {
+    font-size: 0;
+  }
+  .picture {
+    font-size: 23px;
+  }
+}

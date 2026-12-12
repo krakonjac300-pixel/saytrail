@@ -2,7 +2,11 @@
 
 <img src="public/logo.png" width="92" alt="Pip, the Saytrail cat">
 
-Practice 45 languages with short lessons, spaced review and sound effects. Slovenian includes a [28-week learning plan](COURSE.md) with 140 lessons, checkpoints and speaking and writing tasks. Other courses are shorter. No account is needed.
+Practice 45 languages with 23,451 short lessons, picture vocabulary and spaced review. No account is needed. Lessons vary by course. See [all 45 lesson counts](CATALOG.md) and [the comparison with other language apps](research/comparison.md).
+
+Open **Today** or **Practice** and tap **Explore**. Search by topic, word or phrase. Each lesson introduces four items. After finishing one, return to that topic and choose **Check my recall**. It draws up to eight studied items, prioritizing lower review levels. A quiz counts as practice. It does not certify proficiency.
+
+Slovenian includes 493 lessons. The [28-week learning plan](COURSE.md) has 140 guided lessons, checkpoints and speaking and writing tasks. The other 353 are independent practice. Open them at any time without skipping the guided checks.
 
 [Open Saytrail](https://krakonjac300-pixel.github.io/saytrail/) · [Download for Android](https://github.com/krakonjac300-pixel/saytrail/releases/latest/download/Saytrail.apk) · [Releases and checksums](https://github.com/krakonjac300-pixel/saytrail/releases)
 
@@ -30,7 +34,7 @@ Open **Settings** or **Practice** and select **Pronunciation**. Pick a voice and
 
 Automatic selects a matching voice reported as local. It prioritizes quality metadata and names such as Enhanced, Premium or Natural. These are selection hints. An online voice requires an explicit selection and may send lesson text to its provider. Your choice is saved separately for each course on this device. If a selected voice disappears, pick another or return to Automatic. To enable more voices, check the device's speech settings, return to the app and tap **Check again**.
 
-Voice availability varies by device, language and region. Some courses may only support text on your device. Saytrail does not record your voice or grade your accent. Speech is synthetic and has not been certified by native speakers. See [pronunciation review](CONTENT.md#pronunciation-review).
+Voice availability varies by device, language and region. Some courses may only support text on your device. When a voice is available, **Listen to all four** plays the lesson in order and highlights each item. In **Say it back**, you can allow microphone access, make a clip up to 15 seconds long and compare it with the example. The clip stays in memory and clears when deleted, replaced, or when you close the panel or change examples. Recording requires a compatible browser on HTTPS or localhost, or a supported Android WebView. Saytrail does not grade your accent. Speech is synthetic and has not been certified by native speakers. See [pronunciation review](CONTENT.md#pronunciation-review).
 
 ## Lesson effects
 
@@ -50,12 +54,12 @@ Node.js 24 or newer is required. Tested with Node.js 26.4.0 and Edge on Windows.
 
 ## First five minutes
 
-Select the language button at the top. Start with **First conversations** in Slovenian, answer both ways, then try **Polite greetings**. Slovenian opens one lesson at a time. Other languages allow any starting lesson. Use the bookmark icon to keep phrases, press 1 through 4 for choices, or press Escape to leave a session. Visit **Progress** to see reviews, first attempts and delayed recall.
+Select the language button at the top. Start with **First conversations** in Slovenian, answer both ways, then try **Polite greetings**. The Slovenian guided path opens one lesson at a time. Other languages allow any starting lesson. Use the bookmark icon to keep phrases, press 1 through 4 for choices, or press Escape to leave a session. Visit **Progress** to see reviews, first attempts and delayed recall.
 
 The lesson order favors phrases and situations a beginner can reuse. This interpretation of 80/20 is a design hypothesis. No corpus coverage or learning speed percentage has been measured. The lessons do not assign a CEFR level.
 
-* 45 target languages, 420 four-item lessons and 1,680 learning items. Slovenian has 140 lessons with coaching notes, selected alternate answers and extra keys for č, š and ž. Spanish has 18 lessons. French and English have 12 each. German and Italian have 10 each. Japanese has 9 and Portuguese has 8. The other courses have 3 or 6. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
-* 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
+* 45 courses with 93,804 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
+* The original 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
 * Audio relies on voices offered by the browser. Some voices can use network services. No matching voice means text practice only. This version does not evaluate pronunciation.
 * Use the displayed wording in typing mode. It tolerates basic punctuation and whitespace. Accents matter and Klingon preserves case. Alternative valid translations may require manual review.
 
@@ -103,7 +107,7 @@ The build script generates a separate local preview signing key and password in 
 
 ## Building the web app
 
-Install Node.js 24 or newer. Run `npm ci`, `npm test` and `npm run build:web`. The build writes a self-contained static site to `docs/`. Preview it on localhost with a static HTTP server. For publishing, use HTTPS and serve only that directory. This repository uses GitHub Pages from the main branch and the docs folder. Rebuild and commit the generated files after changing shared assets or web code.
+Install Node.js 24 or newer. Run `npm ci`, `npm run build:web` and `npm test` in that order. Tests compare the published files against their source. The build writes a self-contained static site to `docs/`. Preview it on localhost with a static HTTP server. For publishing, use HTTPS and serve only that directory. This repository uses GitHub Pages from the main branch and the docs folder. Rebuild and commit the generated files after changing shared assets or web code.
 
 The web app saves learning data locally. GitHub Pages serves the files. A device speech engine may use its own network service. The optional email sender belongs to the local Node server only.
 
@@ -113,7 +117,7 @@ Issues and pull requests are welcome. For course corrections, include the course
 
 ## License
 
-The original source, lessons and artwork use the [MIT license](LICENSE). See [Font-License.txt](Font-License.txt), [Icons-License.txt](Icons-License.txt) and [Vis-License.txt](graphify-out/Vis-License.txt) for bundled third-party materials. External articles and linked sites retain their own terms.
+Original Saytrail code, artwork and original lessons use the [MIT license](LICENSE). Supplemental data in `public/library.js` and `docs/library.js` has separate terms. See the [data credits and licenses](CONTENT.md#supplemental-data) and embedded notices. See [Font-License.txt](Font-License.txt), [Icons-License.txt](Icons-License.txt) and [Vis-License.txt](graphify-out/Vis-License.txt) for bundled third-party materials. External articles and linked sites retain their own terms.
 
 ## Research and testing
 

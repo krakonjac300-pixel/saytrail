@@ -37,7 +37,9 @@ export function coursePath(course, completed, history) {
     .slice(0, index + 1)
     .flatMap((w) => w.lessons)
     .filter((n) => completed.has(n) || n === next)
+  const extra = course.units.findIndex((_, n) => n >= course.coreLength && !completed.has(n))
   return {
+    extra,
     index,
     week,
     finished,
@@ -65,6 +67,13 @@ export function reviewPlan(stats, today) {
 export function recommendation(stats, today) {
   const path = stats.path
   if (!path) return null
+  if (path.finished && stats.due.length === 0 && path.extra >= 0)
+    return {
+      action: 'unit:' + path.extra,
+      title: 'Keep exploring',
+      detail: 'Start a new topic from the lesson library.',
+      label: 'Next lesson',
+    }
   if (path.finished)
     return {
       action: 'review',

@@ -1,3 +1,4 @@
+import { expand } from './topics.js'
 import { extendSlovenian } from './curriculum.js'
 import { words, extra, tips, variants } from './slovenian.js'
 // Index order is stable because saved answers refer to phrase numbers.
@@ -178,3 +179,4 @@ add(
   ['Hello', 'Please', 'Thank you', 'Goodbye', 'You are welcome', 'Grape', 'Guest', 'Girl', ...numbers],
   short,
 )
+for (const course of Object.values(courses)) expand(course)

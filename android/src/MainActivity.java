@@ -21,6 +21,7 @@ import java.io.*;
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private WebView web;
+    private PermissionRequest pendingMic;
     private TextToSpeech speaker;
     private volatile boolean speechReady;
     private volatile String speechEngine;
@@ -121,6 +122,13 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==1)permissionResult();
+        if(code==2 && pendingMic!=null){
+            PermissionRequest request=pendingMic;
+            pendingMic=null;
+            if(results.length==1 && results[0]==PackageManager.PERMISSION_GRANTED && web!=null)
+                request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else request.deny();
+        }
     }
 
     private WebResourceResponse resource(Uri url) {
@@ -136,7 +144,7 @@ public final class MainActivity extends Activity {
             if(ext.equals("woff2"))mime="font/woff2";
             try {
                 Map<String,String> headers=new HashMap<>();
-                headers.put("Content-Security-Policy","default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'");
+                headers.put("Content-Security-Policy","default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'");
                 headers.put("Cache-Control","no-store");
                 return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,getAssets().open(name));
             } catch(IOException missing) { android.util.Log.e("Saytrail","Missing bundled asset "+name); }
@@ -171,6 +179,24 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new Device(),"SaytrailAndroid");
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public void onPermissionRequest(PermissionRequest request){
+                String[] audio={PermissionRequest.RESOURCE_AUDIO_CAPTURE};
+                String origin=request.getOrigin().toString();
+                if(!(ORIGIN.equals(origin) || ORIGIN.equals(origin+"/")) ||
+                        !Arrays.equals(audio, request.getResources()) || pendingMic!=null){
+                    request.deny();
+                }else if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED){
+                    request.grant(audio);
+                }else{
+                    pendingMic=request;
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},2);
+                }
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request){
+                if(pendingMic==request)pendingMic=null;
+            }
+        });
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
                 return resource(request.getUrl());
@@ -194,7 +220,9 @@ public final class MainActivity extends Activity {
                 speechEngine=speaker.getDefaultEngine();
                 speaker.setOnUtteranceProgressListener(new UtteranceProgressListener(){
                     @Override public void onStart(String id){}
-                    @Override public void onDone(String id){}
+                    @Override public void onDone(String id){
+                        if(id!=null && id.matches("[0-9]+"))run("window.onVoiceDone?.("+id+")");
+                    }
                     @Override public void onError(String id){
                         if (id != null && id.matches("[0-9]+")) run("window.onVoiceError?.("+id+")");
                     }
@@ -218,6 +246,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){ run("window.goBack ? window.goBack() : SaytrailAndroid.minimize()"); }
     @Override public void onDestroy(){
+        if(pendingMic!=null){pendingMic.deny();pendingMic=null;}
         speechReady=false;
         if(speaker!=null)speaker.shutdown();
         if(web!=null){web.removeJavascriptInterface("SaytrailAndroid");web.destroy();web=null;}

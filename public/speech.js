@@ -85,6 +85,7 @@ export function pronunciation(device, host, report) {
     list = [],
     selection,
     utterance,
+    callback,
     serial = 0
   const overrides = new Map()
   const storageKey = (id) => 'saytrail.voice.v1.' + id
@@ -115,6 +116,9 @@ export function pronunciation(device, host, report) {
   function stop() {
     serial++
     utterance = null
+    const notify = callback
+    callback = null
+    notify?.(false)
     if (device) device.stopAudio()
     else host.speechSynthesis?.cancel()
   }
@@ -133,14 +137,25 @@ export function pronunciation(device, host, report) {
   }
   function failed(id) {
     if (id !== serial) return
-    serial++
-    utterance = null
+    ended(id, false)
     report('That voice could not play. Choose another in Pronunciation.')
   }
-  function play(target, text, slow = false) {
-    const chosen = choices(target).voice
-    if (!chosen) return report('Choose a matching voice in Pronunciation.')
+  function ended(id, success = true) {
+    if (id !== serial) return
+    serial++
+    utterance = null
+    const notify = callback
+    callback = null
+    notify?.(success)
+  }
+  function play(target, text, slow = false, onComplete) {
     stop()
+    const chosen = choices(target).voice
+    if (!chosen) {
+      onComplete?.(false)
+      return report('Choose a matching voice in Pronunciation.')
+    }
+    callback = onComplete
     const id = serial
     const rate = slow ? 0.76 : 1
     const words = spokenText(target, text)
@@ -156,15 +171,14 @@ export function pronunciation(device, host, report) {
       u.rate = rate
       u.onerror = (e) => {
         if (!['interrupted', 'canceled'].includes(e.error)) failed(id)
+        else ended(id, false)
       }
-      u.onend = () => {
-        if (id === serial) utterance = null
-      }
+      u.onend = () => ended(id)
       utterance = u
       host.speechSynthesis.speak(utterance)
     } catch {
       failed(id)
     }
   }
-  return { choices, select, play, stop, refresh, failed }
+  return { choices, select, play, stop, refresh, failed, ended }
 }

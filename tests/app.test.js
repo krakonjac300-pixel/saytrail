@@ -149,7 +149,8 @@ test('Concurrent bookmark updates merge and keep an opt-out', async (t) => {
 test('Slovenian drills, tips, alternate forms and letter handling', async () => {
   const sl = courses.sl
   const { accepts } = await import('../public/core.js')
-  assert.equal(sl.items.length, 560)
+  assert.equal(sl.coreLength * 4, 560)
+  assert.equal(sl.items.length, 1972)
   assert.equal(sl.units.length, sl.tips.length)
   assert.equal(scenes(sl).length, 21)
   assert.ok(

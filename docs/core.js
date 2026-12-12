@@ -71,13 +71,18 @@ export function shuffle(list) {
   return copy
 }
 export function options(course, index, side) {
-  const candidates = course.items.filter((item) => item.i !== index)
-  const pool = shuffle(candidates.filter((item) => Math.floor(item.i / 4) === Math.floor(index / 4)))
+  const start = index - (index % 4)
+  const pool = shuffle(course.items.slice(start, start + 4))
   const labels = [course.items[index][side]]
-  for (const x of [...pool, ...candidates]) {
+  for (const x of pool) {
     if (labels.length >= 4) break
     if (!labels.includes(x[side])) labels.push(x[side])
   }
+  if (labels.length < 4)
+    for (const x of course.items) {
+      if (!labels.includes(x[side])) labels.push(x[side])
+      if (labels.length === 4) break
+    }
   return shuffle(labels)
 }
 export function eligible(prefs, sessions, now) {

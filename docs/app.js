@@ -1,3 +1,5 @@
+import { compareVoice } from './recorder.js'
+import { sourceNote, topicCheck } from './topics.js'
 import { reviewPlan, stages, checkQueue, repairQueue, scoreCheck, recommendation } from './path.js'
 import { pronunciation, spokenText } from './speech.js'
 import { makeEffects } from './effects.js'
@@ -92,11 +94,80 @@ function frame(content) {
  ${btn('reminders', icon('bell'), 'square outline', 'Reminders')}${btn('settings', icon('settings'), 'square outline mobile', 'Settings')}</div></header>
  ${content}</main>`
 }
+function browseLink() {
+  const count = c.units.length
+  return btn(
+    'all',
+    icon('book-open', 22) +
+      '<span class="grow"><b>Explore ' +
+      count +
+      ' lessons</b><small>' +
+      (c.weeks
+        ? c.coreLength + ' guided · ' + (count - c.coreLength) + ' extra lessons'
+        : c.items.length + ' words and phrases · Browse by topic') +
+      '</small></span>' +
+      icon('chevron-right', 18),
+    'row explore',
+  )
+}
+function browseLessons() {
+  dialog(
+    c.name + ' lessons',
+    `<p>${stats.completed.size} of ${c.units.length} lessons complete · ${c.items.length} words and phrases</p>
+  <input id="findLesson" type="search" aria-label="Search lessons" placeholder="Search a topic, word or phrase">
+  <div id="matches"></div><details class="credits"><summary>About these lessons</summary>
+  <p>Extra lessons are practice material. Translations and voices may vary. Open a word to see its source. Tatoeba sentences are credited by author and ID, including pairs from ManyThings.org/anki by Charles Kelly. CC BY 2.0 FR · https://creativecommons.org/licenses/by/2.0/fr/</p>
+  <p>Wiktionary glosses adapted via Kaikki are CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/</p>
+  <p>Picture and calendar vocabulary uses Unicode CLDR 48. © 2019-2025 Unicode, Inc. Unicode License v3. Full notice in the bundled library.</p></details>`,
+  )
+  function fill() {
+    const q = $('#findLesson').value.trim().toLowerCase()
+    const sections = [
+      { name: c.weeks ? 'Guided course' : 'Getting started', start: 0, total: c.coreLength },
+      ...c.sections,
+    ]
+    const results = sections
+      .map(({ name, start, total }, index) => {
+        const ids = Array.from({ length: total }, (_, n) => n + start)
+        const hits = ids.filter(
+          (n) =>
+            !q ||
+            c.units[n][0].toLowerCase().includes(q) ||
+            c.items.slice(n * 4, n * 4 + 4).some((x) => (x.word + ' ' + x.hint).toLowerCase().includes(q)),
+        )
+        if (!hits.length) return ''
+        const done = ids.filter((n) => stats.completed.has(n)).length
+        const first = c.items[start * 4]
+        const open = q || (ids.includes(stats.next) && !c.weeks)
+        const lessons =
+          !index && c.weeks
+            ? btn('map', 'Open 28-week plan', 'outline wide') +
+              (q
+                ? hits
+                    .map((n) => {
+                      const week = c.weeks.findIndex((w) => w.lessons.includes(n))
+                      const available = stats.path.available.includes(n)
+                      return `<button class="row" data-a="unit:${n}" ${available ? '' : 'disabled'}><span class="grow"><b>${esc(c.units[n][0])}</b><small>Week ${week + 1} · ${available ? (stats.completed.has(n) ? 'Complete' : 'Ready') : 'Locked'}</small></span></button>`
+                    })
+                    .join('')
+                : '')
+            : hits.map((n) => lessonRow(c.units[n], n)).join('')
+        return `<details class="topic" ${open ? 'open' : ''}>
+      <summary><span aria-hidden="true">${first.picture || icon(index ? 'layers' : 'book-open', 18)}</span><b>${name}</b><small>${done} / ${total}</small></summary>
+      <div class="stack">${lessons}
+      ${index && done ? btn('quiz:' + (index - 1), 'Check my recall · ' + Math.min(done * 4, 8) + ' items', 'outline wide') : ''}</div></details>`
+      })
+      .join('')
+    $('#matches').innerHTML = results || '<p>No matching lessons. Try another word.</p>'
+  }
+  $('#findLesson').oninput = fill
+  fill()
+}
 function lessonRow([title, glyph], n) {
   const done = stats.completed.has(n)
   return btn(
     'unit:' + n,
-    `<span class="tile tone${n % 5}">${icon(glyph, 24)}</span><span class="grow"><b>${title}</b><small>Lesson ${n + 1} &nbsp;·&nbsp; 4 phrases</small></span>${done ? '<span class="green">' + icon('circle-check') + ' Complete</span>' : n === stats.next ? '<span class="tag">Up next</span>' : ''}${icon('chevron-right', 18)}`,
+    `<span class="tile tone${n % 5}">${icon(glyph, 24)}</span><span class="grow"><b>${title}</b><small>Lesson ${n + 1} &nbsp;·&nbsp; ${n >= c.coreLength ? esc(c.units[n][2]) : '4 items'}</small></span>${done ? '<span class="green">' + icon('circle-check') + ' Complete</span>' : n === stats.next ? '<span class="tag">Up next</span>' : ''}${icon('chevron-right', 18)}`,
     'row lesson',
   )
 }
@@ -125,7 +196,7 @@ function today() {
     ? ['You did it!', '', 'You’ve covered this course. Keep the phrases fresh with a quick review.']
     : c.units[i]
   return `<section class="hero"><div class="copy"><div class="kicker">${icon('book-open', 16)} ${finished ? 'COURSE COMPLETE' : 'LESSON ' + (i + 1) + ' OF ' + c.units.length}</div>
- <h2>${title}</h2><p>${desc}</p>
+ <h2>${title}</h2><p>${esc(desc)}</p>
  ${btn(finished ? 'review' : 'unit:' + i, (finished ? 'Review phrases' : 'Start lesson') + icon('arrow-right', 19), 'primary')}</div></section>
  <div class="columns"><section><div class="line sectionhead"><h2>Your lessons</h2>${btn('all', 'View all ' + icon('chevron-right', 15), 'link')}</div>
  <div class="stack">${c.units
@@ -136,7 +207,7 @@ function today() {
    )
    .slice(0, 4)
    .join('')}</div></section>
- <div class="stack">${daily()}
+ <div class="stack">${browseLink()}${daily()}
  ${btn('review', icon('layers', 24) + '<span class="grow"><b>Quick review</b><small>' + (stats.due.length ? stats.due.length + ' due now' : 'Practice four phrases') + '</small></span>' + icon('arrow-right', 18), 'row review')}</div></div>`
 }
 function practice() {
@@ -162,7 +233,7 @@ function practice() {
       'random',
       'shuffle',
       'Surprise me',
-      stats.path ? 'Mix items from open lessons.' : 'Draw from the whole course.',
+      stats.path ? 'Mix open lessons and library items.' : 'Draw from the whole course.',
     ],
   ]
   const real = scenes(c).filter(([id]) => !stats.path || stats.path.available.includes(id / 4))
@@ -180,6 +251,7 @@ function practice() {
       '</div>'
     : ''
   return (
+    browseLink() +
     voiceSummary() +
     '<h2>Choose a session</h2><div class="grid">' +
     modes
@@ -189,9 +261,7 @@ function practice() {
       .join('') +
     '</div>' +
     cases +
-    (stats.path
-      ? trailHeader() + weekLessons(stats.path.index)
-      : '<h2>All lessons</h2><div class="stack">' + c.units.map(lessonRow).join('') + '</div>')
+    (stats.path ? trailHeader() + weekLessons(stats.path.index) : '')
   )
 }
 function progress() {
@@ -201,7 +271,7 @@ function progress() {
     .map(
       (card) =>
         '<div class="line upcoming"><bdi>' +
-        c.items[card.i].word +
+        esc(c.items[card.i].word) +
         '</bdi><small>' +
         (card.next <= state.date ? 'Due now' : card.next) +
         '</small></div>',
@@ -263,7 +333,7 @@ function saveButton(i) {
   )
 }
 function phrase(x, audio = voice()) {
-  return `<div class="row phrase">${audio ? sound(x.i, audio) : ''}<button class="grow checkVoice" data-a="pronounce:${x.i}" aria-label="Pronunciation for ${esc(x.word)}"><b dir="auto" lang="${c.tag}">${x.word}</b><small dir="auto">${x.hint}</small></button>${saveButton(x.i)}</div>`
+  return `<div class="row phrase">${x.picture ? '<span class="picture" aria-hidden="true">' + x.picture + '</span>' : ''}${audio ? sound(x.i, audio) : ''}<button class="grow checkVoice" data-a="pronounce:${x.i}" aria-label="Pronunciation for ${esc(x.word)}"><b dir="auto" lang="${c.tag}">${esc(x.word)}</b><small dir="auto">${esc(x.hint)}</small></button>${saveButton(x.i)}</div>`
 }
 let bookLimit = 40
 function filterBook(limit = 40) {
@@ -387,7 +457,7 @@ function settings() {
     'Learning settings',
     `${voiceSummary()}${web ? web.installGuide : ''}${feedbackSettings()}<h3>Daily goal</h3><p>One finished lesson or practice session counts once. Your streak needs one session per day.</p><div class="actions goals">${[1, 2, 3, 5].map((n) => btn('goal:' + n, plural(n, 'lesson'), n === p.goal ? 'selected' : 'outline')).join('')}</div>
 
- <h3>Your data</h3><p>${phone ? 'Your progress stays on this phone. It is separate from the desktop profile.' : web ? 'Your progress is stored in this browser or installed web app. Clearing its data removes progress. Export a copy for your records.' : 'One local profile on this computer. All browsers using this address share it.'}</p>${phone ? '' : btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('reminders', 'Reminders', 'outline')}`,
+ <h3>Your data</h3><small>Saytrail 1.5.0 · ${c.units.length} ${c.name} lessons</small><p>${phone ? 'Your progress stays on this phone. It is separate from the desktop profile.' : web ? 'Your progress is stored in this browser or installed web app. Clearing its data removes progress. Export a copy for your records.' : 'One local profile on this computer. All browsers using this address share it.'}</p>${phone ? '' : btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('reminders', 'Reminders', 'outline')}`,
   )
 }
 function reminders() {
@@ -521,7 +591,31 @@ function voice() {
 function speak(i, slow = false) {
   speakText(c.items[i].word, slow)
 }
+function listenThrough() {
+  const control = $('[data-a="listenAll"]')
+  if (control.dataset.active) return speech.stop()
+  effects.silence()
+  const rows = [...app.querySelectorAll('.phrase')]
+  const ids = round.ids
+  const initial = control.innerHTML
+  control.dataset.active = 'true'
+  function playAt(n) {
+    const row = rows[n]
+    row.classList.add('speaking')
+    control.textContent = 'Stop · ' + (n + 1) + ' of ' + ids.length
+    speech.play(c, c.items[ids[n]].word, false, (ok) => {
+      row.classList.remove('speaking')
+      if (ok && n + 1 < ids.length && control.isConnected && !document.hidden) playAt(n + 1)
+      else {
+        delete control.dataset.active
+        control.innerHTML = initial
+      }
+    })
+  }
+  playAt(0)
+}
 function speakText(text, slow = false) {
+  comparison?.stop()
   effects.silence()
   speech.play(c, text, slow)
 }
@@ -556,8 +650,12 @@ function refreshVoices() {
     if (summary) summary.outerHTML = voiceSummary()
   }
 }
-let sampleIndex = 0
+let sampleIndex = 0,
+  comparison
 function showVoices() {
+  const previous = $('#speechPanel .recordPanel')
+  const reuse = previous && previous.dataset.example === c.id + ':' + sampleIndex
+  if (!reuse) comparison?.close()
   const { list, selection, voice: chosen } = speech.choices(c)
   const automatic = list.find((v) => !v.online)
   const missing = selection !== 'off' && selection !== 'auto' && !chosen
@@ -594,6 +692,7 @@ function showVoices() {
           : 'Automatic uses a matching on-device voice.'
   const samples = c.items.map((x) => x.word).concat((c.weeks || []).flatMap((w) => [w.passage, w.model]))
   const sample = samples[sampleIndex]
+  const blind = round?.phase === 'question' && round.queue[0]?.kind === 'listen'
   const reading = spokenText(c, sample)
   const note =
     c.id === 'sl' && sample === 'Kako ti je ime?'
@@ -611,20 +710,35 @@ function showVoices() {
   </select>
   <p>${esc(info)} ${list.some((v) => v.online) && !chosen?.online ? 'Online voices may send lesson text to their provider.' : ''}</p>
   <div class="speechSample">
-   <div class="line">${btn('prevSample', icon('chevron-left', 21), 'square', 'Previous example')}
+   <div class="line" ${blind ? 'hidden' : ''}>${btn('prevSample', icon('chevron-left', 21), 'square', 'Previous example')}
    <span>Example ${sampleIndex + 1} of ${samples.length}</span>
    ${btn('nextSample', icon('chevron-right', 21), 'square', 'Next example')}</div>
-   <div aria-live="polite" class="spoken"><b lang="${c.tag}" dir="auto">${esc(sample)}</b>
-   ${note ? '<small>' + esc(note) + '</small>' : ''}</div>
+   <div aria-live="polite" class="spoken"><b lang="${c.tag}" dir="auto">${blind ? 'Listening question' : esc(sample)}</b>
+   ${note && !blind ? '<small>' + esc(note) + '</small>' : ''}</div>
    ${chosen ? '<div class="actions">' + btn('previewVoice', icon('volume-2', 17) + ' Normal', 'primary') + btn('previewSlow', icon('play', 16) + ' Slow', 'outline') + '</div>' : ''}
   </div>
+  <section class="recordPanel">
+    <h3>Say it back</h3>
+    <p>Listen, repeat and compare. Your recording stays on this device and clears when you leave this example.</p>
+    <button class="outline" type="button" data-record>Record my voice</button>
+    <audio hidden controls aria-label="My recording"></audio>
+    <button class="link" hidden data-remove>Delete recording</button>
+    <small role="status" aria-live="polite"></small>
+  </section>
   <p id="voiceStatus" role="status">${esc(selected)}</p>
+  <small class="credits">${blind ? '' : esc(sourceNote(c.items[sampleIndex]))}</small>
   <p>These voices are synthetic. Pronunciation can vary, especially for short words and names.</p>
   <div class="line">${btn('refreshVoices', icon('rotate-ccw', 16) + ' Check again', 'link')}${btn('close', 'Done', 'primary')}</div>
  </section>`
   const old = $('#speechPanel')
   if (old) old.outerHTML = panel
   else dialog('Pronunciation', panel)
+  const panelRecorder = $('#speechPanel .recordPanel')
+  if (reuse) panelRecorder.replaceWith(previous)
+  else {
+    panelRecorder.dataset.example = c.id + ':' + sampleIndex
+    comparison = compareVoice(panelRecorder, () => speech.stop())
+  }
   const select = $('#voicePick')
   select.onchange = () => {
     const saved = speech.select(c, list[select.value]?.id || select.value)
@@ -654,16 +768,25 @@ function openVoices(index) {
 }
 
 function begin(mode, n) {
-  if (stats.path && mode === 'unit' && !stats.path.available.includes(n)) return
+  if (mode === 'unit' && !c.units[n]) return
+  if (stats.path && mode === 'unit' && n < c.coreLength && !stats.path.available.includes(n)) return
   if (stats.path && mode === 'scene' && !stats.path.available.includes(n / 4)) return
   let ids = (stats.due.length ? stats.sorted : shuffle(stats.sorted)).map((x) => x.i).slice(0, 4)
-  if (stats.path && mode === 'review' && stats.due.length) ids = reviewPlan(stats, state.date).batch
+  if (mode === 'review' && stats.due.length) {
+    const plan = reviewPlan(stats, state.date)
+    if (plan.batch.length) ids = plan.batch
+  }
   const unit = mode === 'unit' ? n : null
   const scene = mode === 'scene' ? scenes(c).find((s) => s[0] === n) : null
   if (scene) ids = [n, n + 1, n + 2, n + 3]
   if (unit !== null) ids = [0, 1, 2, 3].map((x) => n * 4 + x)
+  if (mode === 'quiz') ids = topicCheck(c, n, stats, shuffle)
   if (mode === 'random')
-    ids = shuffle(c.items.filter((x) => !stats.path || stats.path.available.includes(Math.floor(x.i / 4))))
+    ids = shuffle(
+      c.items.filter(
+        (x) => !stats.path || x.i >= c.coreLength * 4 || stats.path.available.includes(Math.floor(x.i / 4)),
+      ),
+    )
       .slice(0, 4)
       .map((x) => x.i)
   if (mode === 'saved')
@@ -693,9 +816,17 @@ function begin(mode, n) {
             ? 'produce'
             : 'read',
   }))
+  if (mode === 'quiz')
+    queue.forEach((entry, i) => {
+      entry.kind = i % 2 ? 'type' : voice() ? 'listen' : 'produce'
+    })
   if (scene) queue.splice(0, queue.length, ...ids.map((i) => ({ i, kind: 'produce' })))
   if (unit !== null) {
-    const level = c.weeks?.findIndex((w) => w.lessons.includes(unit)) ?? 0
+    const extra = unit >= c.coreLength
+    const level = extra
+      ? Math.min(20, Math.floor((unit - c.coreLength) / 5) + 4)
+      : (c.weeks?.findIndex((w) => w.lessons.includes(unit)) ?? 0)
+    if (extra && voice()) queue[1].kind = 'listen'
     const typed = level < 4 ? 0 : level < 12 ? 1 : level < 20 ? 2 : 3
     queue.push(...shuffle(ids).map((i, j) => ({ i, kind: j < typed ? 'type' : 'produce' })))
   }
@@ -716,7 +847,7 @@ function begin(mode, n) {
   window.scrollTo(0, 0)
   if (unit === null) return question()
   sessionFrame(
-    `<h2>${c.units[n][0]}</h2><p>Meet four phrases. You’ll practice them in both directions.</p>${c.tips ? '<div class="coach"><img src="./logo.svg" alt="Pip"><p>' + c.tips[n] + '</p></div>' : ''}<div class="stack">${ids.map((i) => phrase(c.items[i])).join('')}</div>${btn('go', 'Start practice ' + icon('arrow-right', 18), 'primary wide')}`,
+    `<h2>${c.units[n][0]}</h2><p>Practice four items both ways. Tap an example to hear it or record yourself.</p>${voice() ? btn('listenAll', icon('headphones', 18) + ' Listen to all four', 'link') : btn('pronounce:' + ids[0], 'Voice and recording', 'link')}${c.tips ? '<div class="coach"><img src="./logo.svg" alt="Pip"><p>' + c.tips[n] + '</p></div>' : ''}<div class="stack">${ids.map((i) => phrase(c.items[i])).join('')}</div>${btn('go', 'Start practice ' + icon('arrow-right', 18), 'primary wide')}`,
   )
 }
 function medal(win = true) {
@@ -776,15 +907,19 @@ function question() {
         ? esc(x.word) + ' ' + sound(i) + (voice() ? btn('slow:' + i, 'Slow', 'link slow') : '')
         : esc(x.hint)
   sessionFrame(`<div class="line"><b>${r.scene ? r.scene[1] + ' · Choose a response' : kind === 'listen' ? 'What did you hear?' : read ? 'What does this mean?' : typing ? 'Write the phrase in ' + c.name : 'Choose the ' + c.name + ' phrase'}</b>${saveButton(i)}</div>
- <h2 class="prompt ${r.scene ? 'scenario' : ''}" dir="auto">${prompt}</h2>
- ${kind === 'listen' ? '<div class="listenOptions">' + btn('pronounce', icon('headphones', 17) + ' Voice', 'link') + btn('useText', 'Read instead', 'link') + '</div>' : ''}
+ <h2 class="prompt ${r.scene ? 'scenario' : ''}" dir="auto">${!read && x.picture ? '<span class="picture" aria-hidden="true">' + x.picture + '</span> ' : ''}${prompt}</h2>
+ ${kind === 'listen' ? '<div class="listenOptions">' + btn('pronounce:' + i, icon('headphones', 17) + ' Voice', 'link') + btn('useText', 'Read instead', 'link') + '</div>' : ''}
  ${
    typing
      ? `<form id="answer"><input id="typed" required dir="auto" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Your answer">${c.id === 'sl' ? '<div class="actions letters">' + ['č', 'š', 'ž'].map((l) => '<button type="button" class="outline" data-a="letter:' + l + '">' + l + '</button>').join('') + '</div>' : ''}<button class="primary wide">Check answer</button></form>${btn('hint', 'Show choices', 'link')}`
      : '<div class="choices">' +
        r.options
          .map((o, j) =>
-           btn('pick:' + j, '<small>' + (j + 1) + '</small><span dir="auto">' + o + '</span>', 'outline'),
+           btn(
+             'pick:' + j,
+             '<small>' + (j + 1) + '</small><span dir="auto">' + esc(o) + '</span>',
+             'outline',
+           ),
          )
          .join('') +
        '</div>'
@@ -846,7 +981,7 @@ function answer(value) {
       ? 'Not quite. Here’s the answer.'
       : 'Not quite. We’ll try this one again.'
   $('#feedback').innerHTML =
-    `<div class="sample ${ok ? 'right' : 'wrong'}"><b>${icon(ok ? 'circle-check' : 'rotate-ccw', 21)}${heading}</b><p>${x ? '<bdi>' + x.word + '</bdi> · <bdi>' + x.hint + '</bdi> ' + sound(q.i) : q.kind === 'gap' ? c.weeks[r.week].gap.replace('___', r.expected) : r.expected}</p></div>${btn('next', r.queue.length ? 'Continue' : 'Finish session', 'primary wide')}`
+    `<div class="sample ${ok ? 'right' : 'wrong'}"><b>${icon(ok ? 'circle-check' : 'rotate-ccw', 21)}${heading}</b><p>${x ? '<bdi>' + esc(x.word) + '</bdi> · <bdi>' + esc(x.hint) + '</bdi> ' + sound(q.i) + btn('pronounce:' + q.i, 'Say it back', 'link') : q.kind === 'gap' ? c.weeks[r.week].gap.replace('___', r.expected) : r.expected}</p></div>${btn('next', r.queue.length ? 'Continue' : 'Finish session', 'primary wide')}`
   document.querySelector('[data-a="next"]').focus()
 }
 async function finish() {
@@ -882,12 +1017,14 @@ async function finish() {
   window.scrollTo(0, 0)
   if (['check', 'repair'].includes(r.mode)) return checkComplete(r)
   const next = stats.path && recommendation(stats, state.date)
+  const libraryLesson = r.unit !== null && r.unit >= c.coreLength
+  const following = libraryLesson && r.unit + 1 < c.units.length ? r.unit + 1 : null
   const score = Object.values(r.answers).filter((a) => a.ok).length
   effects.cue('finish')
   sessionFrame(`<div class="complete">${medal()}<h2>${r.unit === null ? 'Practice complete!' : 'Lesson complete!'}</h2>
  <p>${score} of ${r.ids.length} phrases correct on the first try. ${score < r.ids.length ? 'We’ll bring the others back for review.' : 'Nice work!'}</p>
  <div class="sample">${plural(global.done, 'session')} today · ${global.streak} day streak</div>
- ${btn('home', 'Back to Today', 'primary wide')}${next && !stats.path.finished ? btn(next.action, (next.action === 'review' ? 'Continue review' : next.title || 'Next lesson') + ' ' + icon('arrow-right', 18), 'link') : stats.next >= 0 ? btn('unit:' + stats.next, 'Next lesson ' + icon('arrow-right', 18), 'link') : ''}</div>`)
+ ${btn('home', 'Back to Today', 'primary wide')}${libraryLesson || r.mode === 'quiz' ? btn('all', 'Browse topics', 'outline wide') + (following === null ? '' : btn('unit:' + following, 'Next lesson', 'link')) : next && !stats.path.finished ? btn(next.action, (next.action === 'review' ? 'Continue review' : next.title || 'Next lesson') + ' ' + icon('arrow-right', 18), 'link') : stats.next >= 0 ? btn('unit:' + stats.next, 'Next lesson ' + icon('arrow-right', 18), 'link') : ''}</div>`)
 }
 function home() {
   effects.silence()
@@ -899,6 +1036,7 @@ function home() {
   render()
 }
 async function act(a, n) {
+  if (a === 'listenAll') return listenThrough()
   if (a === 'useText' && round?.phase === 'question' && round.queue[0]?.kind === 'listen') {
     for (const entry of round.queue) if (entry.kind === 'listen') entry.kind = 'read'
     return question()
@@ -911,7 +1049,10 @@ async function act(a, n) {
   }
   if (a === 'slow') return speak(+n, true)
   if (a === 'previewVoice' || a === 'previewSlow')
-    return speakText($('#speechPanel .spoken b').textContent, a === 'previewSlow')
+    return speakText(
+      c.items[sampleIndex]?.word ?? $('#speechPanel .spoken b').textContent,
+      a === 'previewSlow',
+    )
   if (a === 'preview') {
     const preview = modal.querySelector('.preview')
     preview.classList.remove('jump')
@@ -971,8 +1112,8 @@ async function act(a, n) {
       daily() +
         '<p>Complete any session each day to keep your streak. It resets after a missed day. Your learned phrases stay saved.</p>',
     )
-  if (a === 'all')
-    dialog(c.name + ' lessons', '<div class="stack">' + c.units.map(lessonRow).join('') + '</div>')
+  if (a === 'all') return browseLessons()
+  if (a === 'quiz') return begin('quiz', +n)
   if (a === 'filter') {
     onlySaved = !onlySaved
     document.querySelector('[data-a="filter"]').classList.toggle('marked', onlySaved)
@@ -1048,6 +1189,8 @@ document.addEventListener('click', (e) => {
 })
 modal.addEventListener('close', () => {
   if (!modal.open) {
+    comparison?.close()
+    comparison = null
     if ($('#speechPanel')) speech.stop()
     modal.replaceChildren()
   }
@@ -1093,8 +1236,10 @@ async function load() {
     speech.refresh()
     if (!phone && window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoices
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) speech.stop()
-      else refreshVoices()
+      if (document.hidden) {
+        speech.stop()
+        comparison?.stop()
+      } else refreshVoices()
     })
     if (phone) {
       window.fromAlert = async () => {
@@ -1112,6 +1257,7 @@ async function load() {
       }
       window.onVoiceReady = refreshVoices
       window.onVoiceError = speech.failed
+      window.onVoiceDone = speech.ended
       document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && !round && !modal.open) {
           sync(await request('state'))
@@ -1188,7 +1334,7 @@ function courseMap() {
     .join('')
   dialog(
     'Slovenian course',
-    `<p>Plan for 15 to 25 minutes on most days. Review in sets of up to eight, then do one lesson a day. You can go straight to the next open lesson at any time. Take the checkpoint on day six, then practice speaking and writing. Repeat a week whenever you need to.</p>
+    `${browseLink()}<p>Plan for 15 to 25 minutes on most days. Review in sets of up to eight, then do one lesson a day. You can go straight to the next open lesson at any time. Take the checkpoint on day six, then practice speaking and writing. Repeat a week whenever you need to.</p>
  <p>Pass with at least 7 of 8 first answers correct, including the reading. Hints count as practice. There’s no time limit.</p>${btn('current', 'Go to current week', 'link')}${weeks}`,
   )
 }
@@ -1219,9 +1365,9 @@ function pathToday() {
       ' · ' +
       (next.title ? path.week.title : 'Lesson ' + (path.week.lessons.indexOf(path.next) + 1) + ' of 5')
   return `<section class="hero"><div class="copy"><div class="kicker">${icon('book-open', 16)} ${label.toUpperCase()}</div>
- <h2>${next.title || unit[0]}</h2><p>${detail}</p>
+ <h2>${next.title || unit[0]}</h2><p>${esc(detail)}</p>
  ${btn(next.action, next.label + icon('arrow-right', 19), 'primary')}</div></section>
- <div class="columns"><section>${trailHeader()}${weekLessons(path.index)}</section>
+ <div class="columns"><section>${browseLink()}${trailHeader()}${weekLessons(path.index)}</section>
  <div class="stack">${daily()}
  ${btn('review', icon('layers', 24) + '<span class="grow"><b>Quick review</b><small>' + (stats.due.length ? stats.due.length + ' due now' : 'Practice four items') + '</small></span>' + icon('arrow-right', 18), 'row review')}
  ${path.passed ? btn('task:' + (path.passed - 1), icon('messages-square', 22) + '<span class="grow"><b>Speak and write</b><small>' + c.weeks[path.passed - 1].title + '</small></span>', 'row') : ''}
