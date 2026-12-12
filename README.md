@@ -1,0 +1,115 @@
+# Saytrail
+
+<img src="public/logo.png" width="92" alt="Pip, the Saytrail cat">
+
+Practice 45 languages with short lessons, spaced review and sound effects. Slovenian includes a [28-week learning plan](COURSE.md) with 140 lessons, checkpoints and speaking and writing tasks. Other courses are shorter. No account is needed.
+
+[Open Saytrail](https://krakonjac300-pixel.github.io/saytrail/) · [Download for Android](https://github.com/krakonjac300-pixel/saytrail/releases/latest/download/Saytrail.apk) · [Releases and checksums](https://github.com/krakonjac300-pixel/saytrail/releases)
+
+## iPhone and iPad
+
+1. Open [Saytrail](https://krakonjac300-pixel.github.io/saytrail/) in Safari.
+2. Tap Share, then Add to Home Screen. Turn on Open as Web App if offered, then tap Add. See [Apple’s installation guide](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27).
+3. Launch Saytrail from its new icon while connected. Allow the lessons to download before going offline. Start your practice in the installed app because Safari and the installed copy can have separate storage.
+
+The web app stores progress in IndexedDB on your device. It works in desktop browsers and on Android too. The bell downloads a calendar schedule. Import it in your calendar to get reminders. Calendar reminders do not detect completed lessons. Native vibration and automatic follow-ups are available in the Android APK. Clearing site data or removing the app may erase progress. There is no cloud sync.
+
+## Android
+
+Open [Saytrail.apk](https://github.com/krakonjac300-pixel/saytrail/releases/latest/download/Saytrail.apk) on Android 8 or later with an up-to-date Android System WebView. This is a signed download outside the Play Store. The release includes a SHA-256 checksum. Uninstalling or clearing storage removes local progress. Android does not share the desktop database.
+
+If you have the previous preview, install this update over it without uninstalling. Existing Slovenian lesson IDs and bookmarks stay in place. You still need to pass the new weekly checkpoints.
+
+Start in Slovenian and tap the bell. **Test notification** requests permission and posts an example without enabling your schedule. Turn on **Phone reminders**, select local time and days, and save. Optionally add one follow-up after 1, 2 or 3 hours. Completing a session cancels the rest of the day's prompts. **Skip today** on a scheduled notification also mutes that day. A tap opens the next lesson or a due review. Follow-ups are suppressed at or after 21:00 local time. Any first alert more than an hour late is skipped. Alarms are rescheduled on restart, local clock changes and time zone changes. After force stopping the app, reopen it to resume reminders.
+
+The package uses local Android alarms and a local WebView with bundled assets. No network permission, account or remote push server is needed. The device controls alert timing, sound, visibility and final icon placement. The selected speech engine handles spoken phrases if a matching voice is available. See [Android alarms](https://developer.android.com/develop/background-work/services/alarms/schedule) and [notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission).
+
+## Lesson effects
+
+Use **Settings** to try and adjust sound effects, vibration on Android and animations independently. These settings start on, apply to this installation or browser and stay separate from the learning profile. The speaker at the top of a lesson toggles effects only. Pronunciation and reminder sounds have separate controls. Tones are generated locally.
+
+Pip follows the lesson progress bar. Correct answers and mistakes use different tones and visual cues. Hinted answers have their own tone. Completed lessons and successful checks earn a short celebration. A missed check opens the review prompt without a celebration. You can continue at any time.
+
+Animations respect the device's reduced motion preference. The Android app uses [native touch feedback](https://developer.android.com/develop/ui/views/haptics/haptic-feedback). Whether you feel it depends on hardware and system touch feedback settings.
+
+## Windows
+
+1. Extract the entire ZIP into a writable folder if using the packaged copy.
+2. On Windows, double-click **Start Saytrail.cmd**. This starts the server and opens your default browser. Alternatively run `node server.js` in the project folder and open [Saytrail](http://127.0.0.1:4347).
+3. Keep the server running while you learn. Press Ctrl+C in its window to stop. If already running, open the same link instead of starting another instance.
+
+Node.js 24 or newer is required. Tested with Node.js 26.4.0 and Edge on Windows. The shipped assets need no package install. The learning screens adapt to small displays. Localhost is limited to this computer.
+
+## First five minutes
+
+Select the language button at the top. Start with **First conversations** in Slovenian, answer both ways, then try **Polite greetings**. Slovenian opens one lesson at a time. Other languages allow any starting lesson. Use the bookmark icon to keep phrases, press 1 through 4 for choices, or press Escape to leave a session. Visit **Progress** to see reviews, first attempts and delayed recall.
+
+The lesson order favors phrases and situations a beginner can reuse. This interpretation of 80/20 is a design hypothesis. No corpus coverage or learning speed percentage has been measured. The lessons do not assign a CEFR level.
+
+* 45 target languages, 420 four-item lessons and 1,680 learning items. Slovenian has 140 lessons with coaching notes, selected alternate answers and extra keys for č, š and ž. Spanish has 18 lessons. French and English have 12 each. German and Italian have 10 each. Japanese has 9 and Portuguese has 8. The other courses have 3 or 6. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
+* 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
+* Audio relies on voices offered by the browser. Some voices can use network services. No matching voice means text practice only. This version does not evaluate pronunciation.
+* Use the displayed wording in typing mode. It tolerates basic punctuation and whitespace. Accents matter and Klingon preserves case. Alternative valid translations may require manual review.
+
+## Slovenian
+
+The [28-week plan](COURSE.md) covers 560 learning items, 28 readings, 28 grammar checks and 28 self-assessed speaking and writing tasks. Use **Today** and **Course plan** to revisit earlier weeks. Try a short review and one new lesson on each of five days. Review sets contain up to eight items. The app recommends up to 32 distinct due items per day, starting with misses. You can do more manually. Plan on 15 to 25 minutes most days and adjust as needed.
+
+On day six, aim for seven correct first answers out of eight, including the reading. Typed questions grow from two to five. A hint costs that point. If you miss the threshold, correct the missed material before trying another mix. On day seven, try **Speak and write**, compare your own response to the example and get feedback from a speaker. Drafts are temporary. Week numbers are flexible. The course has no calendar locks and makes no proficiency guarantee.
+
+## Progress
+
+Every completed lesson or practice session counts toward the daily goal. One completed session protects the streak. Leaving partway through discards that session. Wrong answers recur before completion. A phrase needs both directions correct on first attempt in a regular lesson. A hint counts as needing review. A missed phrase is due immediately. Successful scheduled reviews advance to 1, 3, 7, 14 and 30 local calendar days. Extra correct practice leaves the schedule in place. Delayed recall measures typed attempts on due phrases studied on an earlier date. The daily goal and streak are shared across languages. Course coverage, recall and mistakes are per language.
+
+Desktop progress is in `data/learning.sqlite`, created on first run. All browsers pointed at this server share that profile. Use **Settings** to export progress as JSON for inspection. To move progress, stop the server and copy the data folder into a fresh copy. The ZIP does not contain any learner records. Anyone with access to the computer and the local address can see the profile. Do not expose this service to the internet.
+
+## Desktop reminders
+
+Reminders start off. Choose weekdays and local time under **Reminders**. Browser notifications require permission and an open app tab. Email runs while the server is on. The scheduler checks every 30 seconds, accepts a window of up to one hour ending at local midnight at the latest, and suppresses reminders after any session that day. Each enabled channel allows one daily message and one optional follow-up after a shown alert or an accepted email. The delay starts at the initial request. Follow-ups stop at 21:00. Enabling both channels can generate up to four messages per day. Missed windows and failed sends are not retried. The schedule preview shows example copy.
+
+**Download schedule** exports an independent weekly calendar file with an alert. Import it into your calendar if you want reminders when Saytrail is closed. Calendar events cannot detect practice or app opt-outs. Remove them separately in the calendar.
+
+For optional personal email, configure these environment variables in the server process and restart it. Never put keys in public files.
+
+| Variable | Meaning |
+| --- | --- |
+| RESEND_API_KEY | A sending key for your Resend account |
+| SAYTRAIL_FROM | Your authorized sender address |
+| SAYTRAIL_TO | Your own single inbox |
+
+Then enable email in **Reminders**. The server sends a branded HTML email with an inline logo and a plain-text alternative with the current language, an activity prompt, a link to the next session and a preferences link. Both links open on this computer while the app runs. Disable email by unchecking and saving. Disable it before changing the inbox. [Resend API reference](https://resend.com/docs/api-reference/emails/send-email). No account or sender was provisioned and no live mail was sent during development.
+
+**Accepted** records a successful provider request. Delivery, opens and bounces are unavailable. **Failed** records a failed request. **Pending** may remain after an interruption. Follow-through uses up to 20 recent reminder records and counts unique days with a completed session within two hours of a recorded phone alert, shown browser alert or accepted email request. This is observational and does not prove a learning effect.
+
+## Android build and validation
+
+The prebuilt APK needs no development tools. To rebuild with JDK 17, Android SDK Platform 35 and Build Tools 35.0.0, use PowerShell in this directory.
+
+```powershell
+.\android\build.ps1 -Sdk $env:ANDROID_HOME
+javac -encoding UTF-8 -d .verification android/src/Plan.java tests/PlanTest.java
+java -cp .verification app.saytrail.practice.PlanTest
+```
+
+The build script generates a separate local preview signing key and password in .local-signing on first use. Protect these files and keep them private for future upgrades. They are excluded from the package. A rebuild with a different signature cannot replace the original installation while preserving data. To regenerate the already bundled logo images from the source art, use npm ci and node android/art.mjs.
+
+## Building the web app
+
+Install Node.js 24 or newer. Run `npm ci`, `npm test` and `npm run build:web`. The build writes a self-contained static site to `docs/`. Preview it on localhost with a static HTTP server. For publishing, use HTTPS and serve only that directory. This repository uses GitHub Pages from the main branch and the docs folder. Rebuild and commit the generated files after changing shared assets or web code.
+
+The web app saves learning data locally. GitHub Pages serves the files. A device speech engine may use its own network service. The optional email sender belongs to the local Node server only.
+
+## Contributing
+
+Issues and pull requests are welcome. For course corrections, include the course, lesson, original prompt and suggested wording. See [content notes](CONTENT.md). Avoid attaching private progress exports, keys or notification details. Keep item IDs stable so existing progress stays usable.
+
+## License
+
+The original source, lessons and artwork use the [MIT license](LICENSE). See [Font-License.txt](Font-License.txt), [Icons-License.txt](Icons-License.txt) and [Vis-License.txt](graphify-out/Vis-License.txt) for bundled third-party materials. External articles and linked sites retain their own terms.
+
+## Research and testing
+
+* [Investigation and source links](research/findings.md), [REA evidence ledger](research/captures.md), [interactive Graphify map](graphify-out/graph.html), [graph report](graphify-out/GRAPH_REPORT.md) and [raw data](graphify-out/graph.json).
+* Run `npm test` from the project directory. The tests use in-memory SQLite and fake email transport on loopback ports 4353 through 4359.
+* The app uses locally packaged Plus Jakarta Sans and Lucide assets. See Font-License.txt and Icons-License.txt. The report uses a local copy of vis-network with its accompanying license.
+* The course translations are drafts. The name and materials have not been cleared for commercial use. Accounts, multi-device sync, social competition, live tutors, payments and remote push campaigns are outside this local build.
