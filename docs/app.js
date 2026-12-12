@@ -1,4 +1,5 @@
 import { reviewPlan, stages, checkQueue, repairQueue, scoreCheck, recommendation } from './path.js'
+import { pronunciation, spokenText } from './speech.js'
 import { makeEffects } from './effects.js'
 import { phone, localRequest, authorize } from './phone.js'
 import { scenes, calendar } from './scenes.js'
@@ -6,6 +7,11 @@ import { courses } from './courses.js'
 import { day, shift, summary, followThrough, analyze, shuffle, options, accepts, message } from './core.js'
 const web = window.saytrailWeb
 const effects = makeEffects(phone)
+const speech = pronunciation(phone, window, (msg) => {
+  const status = document.querySelector('#voiceStatus')
+  if (status) status.textContent = msg
+  else toast(msg)
+})
 const $ = (s) => document.querySelector(s)
 const app = $('#app'),
   modal = $('#modal')
@@ -37,8 +43,7 @@ let state,
   route,
   round,
   toastTimer,
-  onlySaved = false,
-  voices = []
+  onlySaved = false
 function toast(msg) {
   $('#status').textContent = msg
   clearTimeout(toastTimer)
@@ -175,6 +180,7 @@ function practice() {
       '</div>'
     : ''
   return (
+    voiceSummary() +
     '<h2>Choose a session</h2><div class="grid">' +
     modes
       .map(([a, g, t, s], i) =>
@@ -257,7 +263,7 @@ function saveButton(i) {
   )
 }
 function phrase(x, audio = voice()) {
-  return `<div class="row phrase">${sound(x.i, audio)}<span class="grow"><b dir="auto" lang="${c.tag}">${x.word}</b><small dir="auto">${x.hint}</small></span>${saveButton(x.i)}</div>`
+  return `<div class="row phrase">${audio ? sound(x.i, audio) : ''}<button class="grow checkVoice" data-a="pronounce:${x.i}" aria-label="Pronunciation for ${esc(x.word)}"><b dir="auto" lang="${c.tag}">${x.word}</b><small dir="auto">${x.hint}</small></button>${saveButton(x.i)}</div>`
 }
 let bookLimit = 40
 function filterBook(limit = 40) {
@@ -379,8 +385,8 @@ function feedbackSettings() {
 function settings() {
   dialog(
     'Learning settings',
-    `${web ? web.installGuide : ''}${feedbackSettings()}<h3>Daily goal</h3><p>One finished lesson or practice session counts once. Your streak needs one session per day.</p><div class="actions goals">${[1, 2, 3, 5].map((n) => btn('goal:' + n, plural(n, 'lesson'), n === p.goal ? 'selected' : 'outline')).join('')}</div>
- <h3>Pronunciation</h3><p>${voice() ? 'Using ' + esc(voice().name) + ' for ' + c.name + '.' : 'No matching voice found. Add a ' + c.name + ' voice on your device for listening practice.'}</p>
+    `${voiceSummary()}${web ? web.installGuide : ''}${feedbackSettings()}<h3>Daily goal</h3><p>One finished lesson or practice session counts once. Your streak needs one session per day.</p><div class="actions goals">${[1, 2, 3, 5].map((n) => btn('goal:' + n, plural(n, 'lesson'), n === p.goal ? 'selected' : 'outline')).join('')}</div>
+
  <h3>Your data</h3><p>${phone ? 'Your progress stays on this phone. It is separate from the desktop profile.' : web ? 'Your progress is stored in this browser or installed web app. Clearing its data removes progress. Export a copy for your records.' : 'One local profile on this computer. All browsers using this address share it.'}</p>${phone ? '' : btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('reminders', 'Reminders', 'outline')}`,
   )
 }
@@ -510,34 +516,143 @@ function desktopNotice(msg) {
   return note
 }
 function voice() {
-  if (phone) return phone.canSpeak(c.tag) ? { name: 'Android speech' } : null
-  return (
-    voices.find((v) => v.lang.toLowerCase() === c.tag.toLowerCase()) ||
-    voices.find((v) => v.lang.split(/[-_]/)[0] === c.id && (c.id !== 'zh' || !/(HK|yue)/i.test(v.lang)))
+  return speech.choices(c).voice
+}
+function speak(i, slow = false) {
+  speakText(c.items[i].word, slow)
+}
+function speakText(text, slow = false) {
+  effects.silence()
+  speech.play(c, text, slow)
+}
+function voiceSummary() {
+  const v = voice()
+  return btn(
+    'pronounce',
+    icon('headphones', 21) +
+      '<span class="grow">Pronunciation<small>' +
+      esc(v ? v.name + ' · ' + v.lang : 'Choose a voice for ' + c.name) +
+      '</small></span>' +
+      icon('chevron-right', 18),
+    'row voiceLink',
   )
 }
-function speak(i) {
-  speakText(c.items[i].word)
+function refreshRows() {
+  const v = voice()
+  if (round) {
+    for (const row of app.querySelectorAll('.phrase')) {
+      const id = row.querySelector('.checkVoice')?.dataset.a.split(':')[1]
+      if (id !== undefined) row.outerHTML = phrase(c.items[id], v)
+    }
+  } else if (route === 'practice') frame(practice())
+  else if (route === 'book' && $('#query')) filterBook(bookLimit)
 }
-function speakText(text) {
-  effects.silence()
-  const chosen = voice()
-  if (!chosen) return toast('No matching device voice for ' + c.name)
-  if (phone) {
-    phone.speak(c.tag, text)
-    return
+function refreshVoices() {
+  speech.refresh()
+  refreshRows()
+  if ($('#speechPanel')) return showVoices()
+  if (modal.open) {
+    const summary = modal.querySelector('.voiceLink')
+    if (summary) summary.outerHTML = voiceSummary()
   }
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.voice = chosen
-  u.lang = chosen.lang
-  u.rate = 0.85
-  u.onerror = (e) => {
-    if (!['interrupted', 'canceled'].includes(e.error))
-      toast('Could not play audio. Check your device voice.')
-  }
-  window.speechSynthesis.speak(u)
 }
+let sampleIndex = 0
+function showVoices() {
+  const { list, selection, voice: chosen } = speech.choices(c)
+  const automatic = list.find((v) => !v.online)
+  const missing = selection !== 'off' && selection !== 'auto' && !chosen
+  const options = list
+    .map(
+      (v, i) =>
+        '<option value="' +
+        i +
+        '" ' +
+        (selection === v.id ? 'selected' : '') +
+        '>' +
+        esc(v.name + ' · ' + v.lang + (v.online ? ' · Online' : ' · On device')) +
+        '</option>',
+    )
+    .join('')
+  const selected =
+    selection === 'off'
+      ? 'Text only'
+      : chosen
+        ? chosen.name + ' · ' + chosen.lang
+        : missing
+          ? 'Saved voice unavailable'
+          : 'No local match'
+  const info = missing
+    ? 'Choose another voice. Your saved voice is no longer available.'
+    : !list.length
+      ? 'No matching voice found. Add a ' +
+        c.name +
+        ' voice in your device’s speech settings and check again. Some languages have no supported voice.'
+      : chosen?.online
+        ? 'This online voice may send lesson text to its provider.'
+        : !chosen && selection === 'auto'
+          ? 'Only online voices are available. Choose one to enable audio.'
+          : 'Automatic uses a matching on-device voice.'
+  const samples = c.items.map((x) => x.word).concat((c.weeks || []).flatMap((w) => [w.passage, w.model]))
+  const sample = samples[sampleIndex]
+  const reading = spokenText(c, sample)
+  const note =
+    c.id === 'sl' && sample === 'Kako ti je ime?'
+      ? 'Stress guide · kakó ti je imé'
+      : reading !== sample
+        ? 'Reading · ' + reading
+        : ''
+  const panel = `<section id="speechPanel">
+  <label for="voicePick">${esc(c.name)} · ${esc(c.tag)}</label>
+  <select id="voicePick">
+   <option value="auto" ${selection === 'auto' ? 'selected' : ''}>Automatic${automatic ? ' · ' + esc(automatic.name) : ''}</option>
+   ${missing ? '<option selected disabled>Saved voice unavailable</option>' : ''}
+   ${options}
+   <option value="off" ${selection === 'off' ? 'selected' : ''}>Text only</option>
+  </select>
+  <p>${esc(info)} ${list.some((v) => v.online) && !chosen?.online ? 'Online voices may send lesson text to their provider.' : ''}</p>
+  <div class="speechSample">
+   <div class="line">${btn('prevSample', icon('chevron-left', 21), 'square', 'Previous example')}
+   <span>Example ${sampleIndex + 1} of ${samples.length}</span>
+   ${btn('nextSample', icon('chevron-right', 21), 'square', 'Next example')}</div>
+   <div aria-live="polite" class="spoken"><b lang="${c.tag}" dir="auto">${esc(sample)}</b>
+   ${note ? '<small>' + esc(note) + '</small>' : ''}</div>
+   ${chosen ? '<div class="actions">' + btn('previewVoice', icon('volume-2', 17) + ' Normal', 'primary') + btn('previewSlow', icon('play', 16) + ' Slow', 'outline') + '</div>' : ''}
+  </div>
+  <p id="voiceStatus" role="status">${esc(selected)}</p>
+  <p>These voices are synthetic. Pronunciation can vary, especially for short words and names.</p>
+  <div class="line">${btn('refreshVoices', icon('rotate-ccw', 16) + ' Check again', 'link')}${btn('close', 'Done', 'primary')}</div>
+ </section>`
+  const old = $('#speechPanel')
+  if (old) old.outerHTML = panel
+  else dialog('Pronunciation', panel)
+  const select = $('#voicePick')
+  select.onchange = () => {
+    const saved = speech.select(c, list[select.value]?.id || select.value)
+    showVoices()
+    $('#voicePick').focus({ preventScroll: true })
+    if (!saved) $('#voiceStatus').textContent = 'Saved for this session only.'
+    refreshRows()
+  }
+  for (const [action, step] of [
+    ['prevSample', -1],
+    ['nextSample', 1],
+  ]) {
+    const selector = '#speechPanel [data-a="' + action + '"]'
+    $(selector).onclick = () => {
+      speech.stop()
+      sampleIndex = (sampleIndex + step + samples.length) % samples.length
+      showVoices()
+      $(selector).focus({ preventScroll: true })
+    }
+  }
+}
+function openVoices(index) {
+  speech.stop()
+  speech.refresh()
+  sampleIndex = index ?? (c.id === 'sl' ? 25 : 0)
+  showVoices()
+}
+
 function begin(mode, n) {
   if (stats.path && mode === 'unit' && !stats.path.available.includes(n)) return
   if (stats.path && mode === 'scene' && !stats.path.available.includes(n / 4)) return
@@ -564,7 +679,7 @@ function begin(mode, n) {
     return toast(
       mode === 'saved' ? 'Bookmark a phrase in your phrasebook first.' : 'No mistakes to revisit right now.',
     )
-  if (mode === 'listen' && !voice()) return settings()
+  if (mode === 'listen' && !voice()) return openVoices()
   if (!ids.length) ids = [0, 1, 2, 3]
   const order = mode === 'review' && stats.due.length ? ids : shuffle(ids)
   const queue = order.map((i, j) => ({
@@ -640,6 +755,7 @@ function sessionFrame(html) {
   app.innerHTML = `<article><header>${btn('exit', icon('x'), 'square', 'Exit lesson')}<div class="journey" style="--done:${(100 * r.count) / r.total}%"><progress aria-label="Lesson progress" max="${r.total}" value="${r.count}"></progress><img src="./pip.svg" alt=""></div><b class="count">${r.count} / ${r.total}</b>${effects.supported.sound ? '<button class="square audioToggle ' + (effects.enabled.sound ? '' : 'muted') + '" data-a="mute" aria-label="Sound effects" aria-pressed="' + effects.enabled.sound + '">' + icon('volume-2', 21) + '</button>' : ''}</header><section class="step">${html}</section></article>`
 }
 function question() {
+  speech.stop()
   const r = round
   window.scrollTo(0, 0)
   if (!r.queue.length) return finish()
@@ -654,12 +770,14 @@ function question() {
   const prompt = r.scene
     ? r.scene[2][i - r.scene[0]]
     : kind === 'listen'
-      ? btn('sound:' + i, icon('volume-2', 28) + ' Listen', 'primary')
+      ? btn('sound:' + i, icon('volume-2', 23) + ' Listen', 'primary') +
+        btn('slow:' + i, icon('play', 16) + ' Slow', 'outline')
       : read
-        ? esc(x.word) + ' ' + sound(i)
+        ? esc(x.word) + ' ' + sound(i) + (voice() ? btn('slow:' + i, 'Slow', 'link slow') : '')
         : esc(x.hint)
   sessionFrame(`<div class="line"><b>${r.scene ? r.scene[1] + ' · Choose a response' : kind === 'listen' ? 'What did you hear?' : read ? 'What does this mean?' : typing ? 'Write the phrase in ' + c.name : 'Choose the ' + c.name + ' phrase'}</b>${saveButton(i)}</div>
  <h2 class="prompt ${r.scene ? 'scenario' : ''}" dir="auto">${prompt}</h2>
+ ${kind === 'listen' ? '<div class="listenOptions">' + btn('pronounce', icon('headphones', 17) + ' Voice', 'link') + btn('useText', 'Read instead', 'link') + '</div>' : ''}
  ${
    typing
      ? `<form id="answer"><input id="typed" required dir="auto" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Your answer">${c.id === 'sl' ? '<div class="actions letters">' + ['č', 'š', 'ž'].map((l) => '<button type="button" class="outline" data-a="letter:' + l + '">' + l + '</button>').join('') + '</div>' : ''}<button class="primary wide">Check answer</button></form>${btn('hint', 'Show choices', 'link')}`
@@ -699,9 +817,9 @@ function answer(value) {
   if (!ok && !check) r.queue.push({ ...q, kind: q.kind === 'type' ? 'produce' : q.kind })
   else r.count++
   r.phase = 'feedback'
+  $('.listenOptions')?.remove()
   const kind = !ok ? 'retry' : q.hint ? 'hint' : 'correct'
-  if (phone) phone.stopAudio()
-  else window.speechSynthesis?.cancel()
+  speech.stop()
   effects.cue(kind)
   const meter = $('.journey')
   meter.style.setProperty('--done', (100 * r.count) / r.total + '%')
@@ -776,12 +894,24 @@ function home() {
   round = null
   sync(state)
   modal.close()
-  if (phone) phone.stopAudio()
-  else window.speechSynthesis?.cancel()
+  speech.stop()
   history.replaceState(null, '', '#today')
   render()
 }
 async function act(a, n) {
+  if (a === 'useText' && round?.phase === 'question' && round.queue[0]?.kind === 'listen') {
+    for (const entry of round.queue) if (entry.kind === 'listen') entry.kind = 'read'
+    return question()
+  }
+  if (a === 'pronounce') return openVoices(n == null ? undefined : +n)
+  if (a === 'refreshVoices') {
+    refreshVoices()
+    $('#speechPanel [data-a="refreshVoices"]').focus({ preventScroll: true })
+    return
+  }
+  if (a === 'slow') return speak(+n, true)
+  if (a === 'previewVoice' || a === 'previewSlow')
+    return speakText($('#speechPanel .spoken b').textContent, a === 'previewSlow')
   if (a === 'preview') {
     const preview = modal.querySelector('.preview')
     preview.classList.remove('jump')
@@ -917,10 +1047,14 @@ document.addEventListener('click', (e) => {
   if (button) act(...button.dataset.a.split(':')).catch((err) => toast(err.message))
 })
 modal.addEventListener('close', () => {
-  if (!modal.open) modal.replaceChildren()
+  if (!modal.open) {
+    if ($('#speechPanel')) speech.stop()
+    modal.replaceChildren()
+  }
   if (location.hash === '#reminders') history.replaceState(null, '', '#today')
 })
 window.addEventListener('hashchange', () => {
+  speech.stop()
   round = null
   sync(state)
   modal.close()
@@ -956,14 +1090,12 @@ async function notify() {
 async function load() {
   try {
     sync(await request('state'))
-    if (!phone && 'speechSynthesis' in window) {
-      const refresh = () => {
-        voices = speechSynthesis.getVoices()
-        if (!round && !modal.open && route === 'practice') render()
-      }
-      refresh()
-      speechSynthesis.onvoiceschanged = refresh
-    }
+    speech.refresh()
+    if (!phone && window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoices
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) speech.stop()
+      else refreshVoices()
+    })
     if (phone) {
       window.fromAlert = async () => {
         if (round && round.phase !== 'done') return
@@ -978,9 +1110,8 @@ async function load() {
         else if (route !== 'today') location.hash = 'today'
         else phone.minimize()
       }
-      window.onVoiceReady = () => {
-        if (!round && !modal.open) render()
-      }
+      window.onVoiceReady = refreshVoices
+      window.onVoiceError = speech.failed
       document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && !round && !modal.open) {
           sync(await request('state'))

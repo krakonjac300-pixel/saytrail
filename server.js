@@ -31,6 +31,7 @@ const assets = [
   'index.html',
   'phone.js',
   'effects.js',
+  'speech.js',
   'slovenian.js',
   'curriculum.js',
   'path.js',

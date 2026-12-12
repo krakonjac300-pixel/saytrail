@@ -1,5 +1,5 @@
-const version="5607c0a14e2fac68f3682dce411327810b6af73f207321e00060345cd2826cbe"
-const files=["app.js","core.js","courses.js","curriculum.js","effects.js","path.js","phone.js","scenes.js","slovenian.js","style.css","font.woff2","extended.woff2","logo.svg","pip.svg","coast.svg","icons.svg","logo.png","badge.png","install.js","app.webmanifest","Icons-License.txt","Font-License.txt","LICENSE","index.html","icon.png"]
+const version="9f03716bfd5d8ba02731a86fe1dab335cc903fe1914ea7b8ae7a6c4b214549c4"
+const files=["app.js","core.js","courses.js","curriculum.js","effects.js","speech.js","path.js","phone.js","scenes.js","slovenian.js","style.css","font.woff2","extended.woff2","logo.svg","pip.svg","coast.svg","icons.svg","logo.png","badge.png","install.js","app.webmanifest","Icons-License.txt","Font-License.txt","LICENSE","index.html","icon.png"]
 // The build supplies the exact asset list and a digest of its contents.
 const prefix = 'saytrail:' + self.registration.scope + ':'
 const cacheName = prefix + version

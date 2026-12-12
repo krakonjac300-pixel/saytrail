@@ -8,6 +8,11 @@ import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONException;
 import android.view.*;
 import android.webkit.*;
 import java.util.*;
@@ -18,9 +23,16 @@ public final class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech speaker;
     private volatile boolean speechReady;
+    private volatile String speechEngine;
+    private int generation;
 
     private void run(String code) {
         runOnUiThread(() -> { if(web != null)web.evaluateJavascript(code,null); });
+    }
+    private boolean ready(Voice voice) {
+        return voice != null && voice.getLocale() != null && voice.getName() != null
+            && (voice.getFeatures() == null ||
+                !voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
     }
     private final class Device {
         @JavascriptInterface public boolean motionAllowed(){
@@ -55,15 +67,51 @@ public final class MainActivity extends Activity {
                 .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
         }
         @JavascriptInterface public void minimize(){ runOnUiThread(()->moveTaskToBack(true)); }
-        @JavascriptInterface public boolean canSpeak(String tag){
-            return speechReady && speaker!=null && speaker.isLanguageAvailable(Locale.forLanguageTag(tag))>=0;
-        }
-        @JavascriptInterface public void speak(String tag,String words){
-            if(canSpeak(tag)) {
-                speaker.setLanguage(Locale.forLanguageTag(tag));
-                speaker.setSpeechRate(0.85f);
-                speaker.speak(words,TextToSpeech.QUEUE_FLUSH,null,"practice");
+        @JavascriptInterface public String voices(){
+            JSONArray result = new JSONArray();
+            if (!speechReady || speaker == null) return result.toString();
+            try {
+                Set<Voice> available = speaker.getVoices();
+                if (available == null) return result.toString();
+                for (Voice v : available) {
+                    if (!ready(v)) continue;
+                    result.put(new JSONObject()
+                        .put("name",v.getName())
+                        .put("voiceURI",speechEngine+"/"+v.getName())
+                        .put("lang",v.getLocale().toLanguageTag())
+                        .put("quality",v.getQuality())
+                        .put("localService",!v.isNetworkConnectionRequired()));
+                }
+            } catch (JSONException | RuntimeException e) {
+                return "[]";
             }
+            return result.toString();
+        }
+        @JavascriptInterface public boolean speakVoice(String uri, String name, String lang, boolean online,
+                String words, double rate, int request){
+            if (!speechReady || speaker == null || words == null
+                || words.length() > TextToSpeech.getMaxSpeechInputLength()
+                || !(speechEngine+"/"+name).equals(uri)) return false;
+            try {
+                Set<Voice> available = speaker.getVoices();
+                if (available == null || !Objects.equals(speechEngine,speaker.getDefaultEngine())) return false;
+                for (Voice v : available) {
+                    if (!ready(v) || !v.getName().equals(name)
+                        || !v.getLocale().toLanguageTag().equals(lang)
+                        || v.isNetworkConnectionRequired() != online) continue;
+                    if (speaker.setVoice(v) != TextToSpeech.SUCCESS) return false;
+                    Voice active = speaker.getVoice();
+                    if (!ready(active) || !active.getName().equals(name)
+                        || !active.getLocale().toLanguageTag().equals(lang)
+                        || active.isNetworkConnectionRequired() != online) return false;
+                    if (speaker.setSpeechRate(rate < 0.9 ? 0.76f : 1f) != TextToSpeech.SUCCESS) return false;
+                    return speaker.speak(words, TextToSpeech.QUEUE_FLUSH, null,
+                        Integer.toString(request)) == TextToSpeech.SUCCESS;
+                }
+            } catch (RuntimeException e) {
+                return false;
+            }
+            return false;
         }
     }
 
@@ -131,18 +179,43 @@ public final class MainActivity extends Activity {
                 return !request.getUrl().toString().startsWith(ORIGIN+"index.html#");
             }
         });
-        speaker=new TextToSpeech(this,status->{
-            speechReady=status==TextToSpeech.SUCCESS;
-            if(speechReady)run("window.onVoiceReady?.()");
-        });
+        initSpeech();
         web.loadUrl(ORIGIN+"index.html"+(resume?"#resume":"#today"));
+    }
+
+    private void initSpeech(){
+        speechReady=false;
+        int current=++generation;
+        if(speaker!=null)speaker.shutdown();
+        speaker=new TextToSpeech(this,status->{
+            if (current!=generation || web==null) return;
+            speechReady=status==TextToSpeech.SUCCESS;
+            if (speechReady && speaker != null) {
+                speechEngine=speaker.getDefaultEngine();
+                speaker.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+                    @Override public void onStart(String id){}
+                    @Override public void onDone(String id){}
+                    @Override public void onError(String id){
+                        if (id != null && id.matches("[0-9]+")) run("window.onVoiceError?.("+id+")");
+                    }
+                });
+                run("window.onVoiceReady?.()");
+            }
+        });
     }
 
     @Override public void onNewIntent(Intent intent){
         super.onNewIntent(intent);
         if("resume".equals(intent.getAction()))run("window.fromAlert?.()");
     }
-    @Override public void onResume(){ super.onResume(); Reminder.reconcile(this,false); }
+    @Override public void onResume(){
+        super.onResume();
+        if(speechReady && speaker!=null && !Objects.equals(speechEngine,speaker.getDefaultEngine())){
+            initSpeech();
+            run("window.onVoiceReady?.()");
+        }
+        Reminder.reconcile(this,false);
+    }
     @Override public void onBackPressed(){ run("window.goBack ? window.goBack() : SaytrailAndroid.minimize()"); }
     @Override public void onDestroy(){
         speechReady=false;

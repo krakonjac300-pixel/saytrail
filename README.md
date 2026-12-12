@@ -24,6 +24,14 @@ Start in Slovenian and tap the bell. **Test notification** requests permission a
 
 The package uses local Android alarms and a local WebView with bundled assets. No network permission, account or remote push server is needed. The device controls alert timing, sound, visibility and final icon placement. The selected speech engine handles spoken phrases if a matching voice is available. See [Android alarms](https://developer.android.com/develop/background-work/services/alarms/schedule) and [notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission).
 
+## Pronunciation
+
+Open **Settings** or **Practice** and select **Pronunciation**. Pick a voice and compare the same example at **Normal** and **Slow** speeds. Tap the text of any phrase in a lesson introduction or the phrasebook to open its example. In a listening exercise you can switch voices, retry with Listen or choose Read instead without leaving the session.
+
+Automatic selects a matching voice reported as local. It prioritizes quality metadata and names such as Enhanced, Premium or Natural. These are selection hints. An online voice requires an explicit selection and may send lesson text to its provider. Your choice is saved separately for each course on this device. If a selected voice disappears, pick another or return to Automatic. To enable more voices, check the device's speech settings, return to the app and tap **Check again**.
+
+Voice availability varies by device, language and region. Some courses may only support text on your device. Saytrail does not record your voice or grade your accent. Speech is synthetic and has not been certified by native speakers. See [pronunciation review](CONTENT.md#pronunciation-review).
+
 ## Lesson effects
 
 Use **Settings** to try and adjust sound effects, vibration on Android and animations independently. These settings start on, apply to this installation or browser and stay separate from the learning profile. The speaker at the top of a lesson toggles effects only. Pronunciation and reminder sounds have separate controls. Tones are generated locally.

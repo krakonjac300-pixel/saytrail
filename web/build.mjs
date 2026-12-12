@@ -9,6 +9,7 @@ for (const path of [
   'courses.js',
   'curriculum.js',
   'effects.js',
+  'speech.js',
   'path.js',
   'phone.js',
   'scenes.js',

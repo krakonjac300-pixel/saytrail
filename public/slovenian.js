@@ -70,7 +70,7 @@ export const tips = [
   'Postaja can mean a stop or station. A train station is železniška postaja.',
   'Counting aloud starts with ena, dve. With masculine nouns you may hear en and dva.',
   'The j in jutri sounds like the y in “yes”.',
-  'Kako ti je ime? is informal. With a stranger, try Kako vam je ime?',
+  'Kako ti je ime? is informal. Stress the last syllables of kakó and imé. With a stranger, try Kako vam je ime?',
   'Use the pattern “item + prosim” whenever you order. The noun may change its ending.',
   'Lahko makes a request. The ending in ponovite is polite or plural.',
   'The endings in zavijte and pojdite are polite instructions.',

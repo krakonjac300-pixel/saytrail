@@ -1813,3 +1813,117 @@ button:active {
     display: none;
   }
 }
+
+.voiceLink {
+  padding: 13px 15px;
+  min-height: 68px;
+  margin: 4px 0 22px;
+}
+.voiceLink .icon:first-child {
+  color: var(--blue);
+}
+.checkVoice {
+  display: block;
+  text-align: start;
+  min-height: 44px;
+  padding: 2px;
+  font-size: inherit;
+}
+.checkVoice:hover {
+  color: var(--blue);
+}
+#speechPanel select {
+  width: 100%;
+  margin-top: 9px;
+  font: inherit;
+  font-size: 16px;
+  min-height: 48px;
+  color: inherit;
+  background: white;
+  border: 1px solid #90abce;
+  border-radius: 12px;
+  padding: 8px;
+}
+#speechPanel select:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#speechPanel p {
+  color: #465d78;
+  line-height: 1.55;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#speechPanel #voiceStatus {
+  font-weight: 700;
+  color: #194da7;
+}
+.speechSample {
+  background: #eef5ff;
+  padding: 10px 12px 18px;
+  border-radius: 19px;
+  text-align: center;
+}
+.speechSample .line {
+  font-size: 12px;
+  font-weight: 700;
+  color: #305483;
+}
+.speechSample .square {
+  color: #2859ba;
+  background: white;
+}
+.spoken {
+  margin: 14px 0 23px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.spoken small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #405c80;
+}
+.speechSample .actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.speechSample .actions button {
+  padding: 10px 13px;
+  font-size: 14px;
+  min-height: 45px;
+  gap: 6px;
+}
+.prompt .slow {
+  min-height: 44px;
+  padding: 4px 10px;
+}
+.prompt .primary + .outline {
+  margin-left: 10px;
+}
+@media (max-width: 380px) {
+  .speechSample .actions button {
+    padding: 8px;
+    gap: 4px;
+  }
+  .speechSample {
+    padding: 8px 8px 14px;
+  }
+  .speechSample .line {
+    gap: 4px;
+  }
+  .voiceLink {
+    gap: 10px;
+  }
+}
+
+.listenOptions {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: -12px 0 16px;
+}
+.listenOptions .link {
+  min-height: 44px;
+}
