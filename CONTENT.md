@@ -35,6 +35,14 @@ The expansion uses selected source subsets. English cue filtering, topic assignm
 
 Append a new topic with a multiple of four items to the end of the course in public/library.js. The first 420 lessons are stored separately and must retain their size and order to preserve saved IDs. Each topic needs a title, text, prompts and source keys. The UI derives icons and descriptions. The UI generates recognition and reverse questions. Existing situation drills refer to original material only. Check course eligibility before sharing situations between languages. Run the tests and verify both directions in the browser.
 
+## Placement and German practice in version 1.7
+
+The German test in public/placement.js samples short written responses and reading comprehension. Each five-question round includes two typed answers. Scoring requires four correct responses to advance. The German prompts accept keyboard equivalents for umlauts and ß. The initial result is a recommendation based on this sample. The difficulty and cutoffs have not been calibrated against an external exam.
+
+German stages 1 and 2 cover the introductory material. The next 143 stages are a mixed vocabulary library. The test can route learners directly into five new stages, numbered 146 through 150. The new material in public/german.js covers cases and past events, linking ideas, conditions, reported claims and nuance. These original lessons append to the existing catalog. Earlier IDs and saved session references remain unchanged.
+
+Other courses sample one or two introductory stages. The Slovenian test samples the first two weeks. Skipping an introduction grants access to the next part of the plan without awarding any lesson or checkpoint results.
+
 ## Practice material in version 1.6
 
 The general plan rotates through the start of each topic before revisiting it. The original Slovenian weekly path remains separate. These stages organize practice and recall. Topic order is not a validated difficulty scale.

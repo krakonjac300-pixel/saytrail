@@ -1,3 +1,4 @@
+import { validPlacement } from './placement.js'
 import { guideBlocks } from './guide.js'
 import { validPathSession } from './path.js'
 import { courses } from './courses.js'
@@ -59,7 +60,12 @@ function need(value) {
   if (!value) throw new TypeError('Invalid or incompatible Saytrail backup. No changes were made.')
 }
 export function backupData(state) {
-  return { format: 'saytrail-1', sessions: state.sessions, saved: state.prefs.saved }
+  return {
+    format: 'saytrail-1',
+    sessions: state.sessions,
+    saved: state.prefs.saved,
+    placements: state.prefs.placements ?? {},
+  }
 }
 
 // Accept legacy exports, discarding reminders, contact settings and unrecognized fields.
@@ -72,6 +78,10 @@ export function readBackup(data) {
     const [l, i] = key.split(':')
     need(Object.hasOwn(courses, l) && courses[l].items[i])
   }
+  const placements = data.placements === undefined ? {} : data.placements
+  need(placements && typeof placements === 'object' && !Array.isArray(placements))
+  for (const [lang, start] of Object.entries(placements))
+    need(Object.hasOwn(courses, lang) && validPlacement(courses[lang], start))
   const sessions = data.sessions.map((x) => {
     need(validSession(x) && Number.isSafeInteger(x.ts) && x.ts > 0 && x.ts <= Date.now() + 86400000)
     need(typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date))
@@ -92,7 +102,7 @@ export function readBackup(data) {
     if (x.guide !== undefined) s.guide = x.guide
     return s
   })
-  return { format: 'saytrail-1', sessions, saved }
+  return { format: 'saytrail-1', sessions, saved, placements }
 }
 export function mergeBackup(profile, data) {
   const clean = readBackup(data)
@@ -104,7 +114,10 @@ export function mergeBackup(profile, data) {
   })
   const saved = [...new Set([...profile.prefs.saved, ...clean.saved])]
   const sessions = [...profile.sessions, ...added].sort((a, b) => a.ts - b.ts)
-  const result = { sessions, prefs: { ...profile.prefs, saved } }
+  const result = {
+    sessions,
+    prefs: { ...profile.prefs, saved, placements: { ...clean.placements, ...profile.prefs.placements } },
+  }
   need(JSON.stringify(backupData(result)).length <= maxBackup)
   return { ...result, added }
 }

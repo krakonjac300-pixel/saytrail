@@ -6,7 +6,7 @@ export function guideBlocks(c) {
   if (cache.has(c)) return cache.get(c)
   // Rotate between topics so a beginner need not work through an entire dictionary section.
   const order = Array.from({ length: c.weeks ? 0 : c.coreLength }, (_, i) => i)
-  const sections = c.sections.map((s) => ({ ...s }))
+  const sections = c.sections.filter((s) => !s.focus).map((s) => ({ ...s }))
   for (let offset = 0; sections.some((s) => offset < s.total); offset++) {
     for (const s of sections) if (offset < s.total) order.push(s.start + offset)
   }
@@ -16,17 +16,21 @@ export function guideBlocks(c) {
     const tail = blocks.pop()
     blocks.at(-1).push(...tail)
   }
+  for (const s of c.sections.filter((s) => s.focus))
+    blocks.push(Array.from({ length: s.total }, (_, i) => s.start + i))
   cache.set(c, blocks)
   return blocks
 }
 export function passedGuide(s) {
   return s.guide !== undefined && s.answers.length === 8 && s.answers.filter((x) => x.ok).length >= 7
 }
-export function studyPlan(c, stats) {
+export function studyPlan(c, stats, start = 0) {
   const blocks = guideBlocks(c)
   const passed = new Set(stats.history.filter(passedGuide).map((s) => s.guide))
-  const index = blocks.findIndex((ids, i) => !passed.has(i) || ids.some((n) => !stats.completed.has(n)))
-  if (index < 0) return { finished: true, blocks, index: blocks.length }
+  const index = blocks.findIndex(
+    (ids, i) => i >= start && (!passed.has(i) || ids.some((n) => !stats.completed.has(n))),
+  )
+  if (index < 0) return { finished: true, blocks, index: blocks.length, start }
   const units = blocks[index]
   const next = units.find((n) => !stats.completed.has(n))
   const attempts = stats.history.filter((s) => s.guide === index)
@@ -34,6 +38,7 @@ export function studyPlan(c, stats) {
   const misses = last?.answers.filter((a) => !a.ok) || []
   return {
     index,
+    start,
     units,
     next,
     blocks,
@@ -45,7 +50,7 @@ export function studyPlan(c, stats) {
 export function guideQuestions(plan, stats, shuffle) {
   const current = plan.units.flatMap(cardIds)
   const recent = plan.blocks
-    .slice(Math.max(plan.index - 3, 0), plan.index)
+    .slice(Math.max(plan.index - 3, plan.start ?? 0), plan.index)
     .flat()
     .flatMap(cardIds)
   const frequency = new Map()
@@ -63,6 +68,7 @@ export function guideQuestions(plan, stats, shuffle) {
   return shuffle([...selected])
 }
 export function coaching(c, unit) {
+  if (unit >= c.focusStart) return c.units[unit][2]
   if (unit < c.coreLength) return dialogues[c.id]?.note || focusNotes[c.id]
   const items = c.items.slice(unit * 4, unit * 4 + 4)
   if (items.some((x) => x.picture))

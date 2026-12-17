@@ -19,7 +19,7 @@ export function transfer({ phone, request, modal, dialog, refresh, toast }) {
       pending = data
       dialog(
         'Merge progress',
-        `<p>This adds ${result.added.length} practice sessions and ${result.prefs.saved.length - state.prefs.saved.length} bookmarks. Existing sessions, course choices and reminder settings stay in place.</p>
+        `<p>This adds ${result.added.length} practice sessions and ${result.prefs.saved.length - state.prefs.saved.length} bookmarks. Starting points are imported for courses without an existing placement. Existing sessions, course choices and reminder settings stay in place.</p>
         <button class="primary wide" id="merge">Merge backup</button><small id="fileStatus" role="status"></small>`,
       )
       modal.querySelector('#merge').onclick = async (e) => {

@@ -2,15 +2,25 @@
 
 <img src="public/logo.png" width="92" alt="Pip, the Saytrail cat">
 
-Practice 45 languages with 23,451 short lessons, picture vocabulary and spaced review. No account is needed. Lessons vary by course. See [all 45 lesson counts](CATALOG.md) and [the comparison with other language apps](research/comparison.md).
+Practice 45 languages with 23,476 short lessons, picture vocabulary and spaced review. No account is needed. Lessons vary by course. See [all 45 lesson counts](CATALOG.md) and [the comparison with other language apps](research/comparison.md).
 
 Open **Today** or **Practice** and tap **Explore**. Search by topic, word or phrase. Each lesson introduces four items. After finishing one, return to that topic and choose **Check my recall**. It draws up to eight studied items, prioritizing lower review levels. A quiz counts as practice. It does not certify proficiency.
 
 Slovenian includes 493 lessons. The [28-week learning plan](COURSE.md) has 140 guided lessons, checkpoints and speaking and writing tasks. The other 353 are grouped into 71 extra stages in **Practice**. Open them at any time without skipping the weekly checks.
 
+## Find your starting point
+
+[Open German placement](https://krakonjac300-pixel.github.io/saytrail/#placement-de) or choose a course and tap the placement card on **Today** or **Practice**. The flame at the top opens your streak details.
+
+German has up to six rounds, each with three multiple-choice questions and two written answers. Four correct answers unlock the next round. The first round below that threshold sets your suggested entry point. If you clear every round, start with diplomatic disagreement. Review missed answers before choosing **Use this starting point**. Closing the preview keeps your current plan.
+
+German includes 25 new lessons in five groups. Learners who clear the first two rounds can go straight to these lessons. The intervening vocabulary library stays open in **Explore**. The other courses sample up to two introductory stages or weeks. These are short course checks. They do not measure conversational fluency or certify a CEFR level.
+
+Your starting point is separate from lessons, bookmarks and streaks. Retaking the test can advance your starting point. To return to the first unfinished step, open **Retake placement** and choose **Remove placement**. Exported backups include your starting points. An existing placement on the receiving device takes priority.
+
 ## Study and check your progress
 
-Each course has a plan. The 4,671 stages cover all lessons outside the Slovenian weekly plan. A stage normally includes five lessons. The app alternates topics after the introductory units. Complete the stage, then answer eight questions. Seven first-try correct answers move you on. Earlier material returns in later checks. **Explore** stays open for independent study.
+Each course has a plan. The 4,676 stages cover all lessons outside the Slovenian weekly plan. A stage normally includes five lessons. The app alternates topics after the introductory units. Complete the stage, then answer eight questions. Seven first-try correct answers move you on. Earlier material returns in later checks. **Explore** stays open for independent study.
 
 * **Practice > Conversation practice** offers three turns with optional examples. There are café exchanges in 39 courses and short recall prompts in the other six. Try a follow-up after seven days. The score counts independent matches to example replies. Other wording can be valid. Compatible browsers with an installed model can also offer unscored [on-device AI conversation](https://developer.chrome.com/docs/ai/prompt-api). The Android app includes guided practice without requiring a model.
 * **Listen for details** asks you to follow two orders or recognize a short code. Reveal the text at any time. A transcript is provided when audio is unavailable.
@@ -67,7 +77,7 @@ Select the language button at the top. Start with **First conversations** in Slo
 
 The lesson order favors phrases and situations a beginner can reuse. This interpretation of 80/20 is a design hypothesis. No corpus coverage or learning speed percentage has been measured. The lessons do not assign a CEFR level.
 
-* 45 courses with 93,804 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
+* 45 courses with 93,904 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
 * The original 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
 * Items without a recording or matching device voice support text practice. An explicitly selected online voice may use a network service.
 * Use the displayed wording in typing mode. It tolerates basic punctuation and whitespace. Accents matter and Klingon preserves case. Alternative valid translations may require manual review.

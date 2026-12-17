@@ -1,10 +1,10 @@
-# Course library in Saytrail 1.6
+# Course library in Saytrail 1.7
 
-There are 23,451 four-item lessons in 45 courses. In version 1.4 there were 420. The original items and IDs remain in place. All extra lessons are available from Explore. You can search by word, phrase or topic.
+There are 23,476 four-item lessons in 45 courses. In version 1.4 there were 420. The original items and IDs remain in place. All extra lessons are available from Explore. You can search by word, phrase or topic.
 
 Of the 45 courses, 29 now have at least 500 lessons, 39 have at least 200 and 43 have at least 100. All courses have study stages and recall checks. Slovenian also has a separate guided 28-week plan. Counts describe practice opportunities. They do not measure unique vocabulary, hours of instruction or proficiency.
 
-The sentence and picture columns count added study items by source. A sentence pair may be a short expression. Other items include dictionary glosses and names for dates, places and languages. Speech tags identify the requested variety. Voice availability depends on the device. See [sources and review limits](CONTENT.md#supplemental-data) and [the competitive comparison](research/comparison.md).
+The sentence and picture columns count added study items by source. German includes 100 original sentence pairs for the five new stages. A sentence pair may be a short expression. Other items include dictionary glosses and names for dates, places and languages. Speech tags identify the requested variety. Voice availability depends on the device. See [sources and review limits](CONTENT.md#supplemental-data) and [the competitive comparison](research/comparison.md).
 
 | Course | Original lessons | Extra lessons | Total lessons | Study items | Sentence pairs | Picture items | Speech tag |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -18,7 +18,7 @@ The sentence and picture columns count added study items by source. A sentence p
 | Esperanto | 6 | 656 | 662 | 2648 | 1920 | 0 | eo |
 | Finnish | 6 | 605 | 611 | 2444 | 1500 | 806 | fi |
 | French | 12 | 708 | 720 | 2880 | 1888 | 806 | fr-FR |
-| German | 10 | 715 | 725 | 2900 | 1920 | 805 | de-DE |
+| German | 10 | 740 | 750 | 3000 | 2020 | 805 | de-DE |
 | Greek | 6 | 598 | 604 | 2416 | 1456 | 801 | el |
 | Guaraní | 3 | 157 | 160 | 640 | 272 | 0 | gn |
 | Haitian Creole | 6 | 188 | 194 | 776 | 60 | 0 | ht |

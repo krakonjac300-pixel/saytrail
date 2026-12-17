@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
+import { place } from './public/placement.js'
 import { mergeBackup, validSession, maxBackup } from './public/backup.js'
 import { courses } from './public/courses.js'
 import { day, reminderStage, message } from './public/core.js'
@@ -28,6 +29,9 @@ const types = {
   woff2: 'font/woff2',
 }
 const assets = [
+  'placement.js',
+  'assessment.js',
+  'german.js',
   'backup.js',
   'transfer.js',
   'guide.js',
@@ -121,7 +125,7 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
     const step = stage(p, sessions, time, 'email')
     const channel = step === 'follow' ? 'email-follow' : 'email'
     if (!step || !reserve(date, channel)) return
-    const { subject, body } = message(courses[p.lang], sessions, time, step === 'follow')
+    const { subject, body } = message(courses[p.lang], sessions, time, step === 'follow', p.placements)
     try {
       await mail({
         subject,
@@ -197,6 +201,9 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
           db.exec('ROLLBACK')
           throw error
         }
+      } else if (req.url === '/placement') {
+        const next = place(prefs(), courses[data.lang], data.start, data.reset)
+        db.prepare('INSERT OR REPLACE INTO prefs VALUES(1,?)').run(JSON.stringify(next))
       } else if (req.url === '/prefs') {
         const current = prefs()
         if (Object.keys(data).some((k) => !Object.hasOwn(defaults, k))) return json({}, 400)
@@ -224,7 +231,11 @@ export function createApp({ file = ':memory:', port = 4347, mail = null, now = (
         const channel = step === 'follow' ? 'browser-follow' : 'browser'
         if (!p.desktop || !step || !reserve(date, channel)) return json(null)
         finish(date, channel, 'claimed')
-        return json({ ...message(courses[p.lang], sessions, time, step === 'follow'), channel, date })
+        return json({
+          ...message(courses[p.lang], sessions, time, step === 'follow', p.placements),
+          channel,
+          date,
+        })
       } else if (req.url === '/browser-status' && ['shown', 'failed'].includes(data.status)) {
         if (!['browser', 'browser-follow'].includes(data.channel) || typeof data.date !== 'string')
           return json({}, 400)

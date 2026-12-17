@@ -1,3 +1,4 @@
+import { place } from './placement.js'
 import { mergeBackup } from './backup.js'
 import { day, analyze } from './core.js'
 import { courses } from './courses.js'
@@ -19,6 +20,7 @@ export function localRequest(path, data, storage = phone) {
     const { sessions, prefs } = mergeBackup(profile, data)
     Object.assign(profile, { sessions, prefs })
   }
+  if (path === 'placement') profile.prefs = place(profile.prefs, courses[data.lang], data.start, data.reset)
   const prefs = profile.prefs,
     now = new Date(),
     date = day(now)
@@ -33,7 +35,7 @@ export function localRequest(path, data, storage = phone) {
     profile.sessions.push({ ...data, date, ts: now.getTime() })
   if (path !== 'state') {
     const course = courses[prefs.lang],
-      progress = analyze(course, profile.sessions, date)
+      progress = analyze(course, profile.sessions, date, prefs.placements)
     const queue = progress.sorted.map((x) => x.next)
     const meta = {
       name: course.name,

@@ -33,7 +33,7 @@ test('Every course rejects the other 44 courses and keeps the text intact', () =
       samples++
     }
   }
-  assert.equal(samples, 93860)
+  assert.equal(samples, 93860 + 25 * 4)
 })
 test('Exact regions, legacy language tags, and distinct Chinese varieties', () => {
   for (const [id, tag] of [

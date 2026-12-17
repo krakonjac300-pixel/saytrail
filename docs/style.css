@@ -862,8 +862,7 @@ article .prompt {
   .top p {
     font-size: 12px;
   }
-  .language span,
-  .actions .streak {
+  .language span {
     display: none;
   }
   .language {
@@ -2115,5 +2114,212 @@ button:active {
   }
   .picture {
     font-size: 23px;
+  }
+}
+.top .streak {
+  background: #fff3e3;
+  color: #983d09;
+  border: 1px solid #ffd3a1;
+  padding: 7px 12px;
+  min-height: 42px;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.placementLink {
+  width: 100%;
+  margin-bottom: 16px;
+  background: #f0f3ff;
+  border-color: #cdd7ff;
+}
+.placementLink .tile {
+  background: #dee5ff;
+  color: #304eb8;
+}
+.placementLink b,
+.placementStep small:first-child,
+.placementIntro small {
+  color: #2746a4;
+}
+.placementLink small {
+  display: block;
+  margin-top: 3px;
+}
+dialog:has(.placementStep, .placementIntro) .wide.primary {
+  margin-top: 8px;
+}
+@media (max-height: 680px) {
+  dialog:has(.placementStep, .placementIntro) {
+    padding: 16px;
+    max-height: 94dvh;
+  }
+  dialog:has(.placementStep, .placementIntro) header {
+    margin-bottom: 8px;
+  }
+  .placementStep .stack {
+    gap: 6px;
+  }
+  .placementStep .stack .placementChoice {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .placementStep #placementPrompt {
+    font-size: 17px;
+    margin: 6px 0 12px;
+  }
+  .placementStep .track {
+    margin: 8px 0;
+  }
+  dialog .placementIntro {
+    padding: 12px;
+    gap: 10px;
+  }
+  dialog .placementIntro h3 {
+    font-size: 17px;
+  }
+  dialog .placementIntro img {
+    width: 40px;
+  }
+}
+.placementIntro {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #edf5ff;
+  border-radius: 18px;
+  padding: 16px;
+}
+.placementIntro img {
+  width: 52px;
+}
+.placementIntro h3 {
+  margin: 4px 0 0;
+  line-height: 1.35;
+}
+.placementIntro small,
+.placementStep small:first-child {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.placementNote {
+  display: block;
+  margin: 14px 0 0;
+  line-height: 1.6;
+}
+.placementStep .track {
+  margin: 12px 0 18px;
+}
+.placementStep h3 {
+  margin: 10px 0 20px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.placementChoice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 1px solid #c8d3e2;
+  border-radius: 14px;
+  padding: 13px;
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 50px;
+  font-weight: 600;
+}
+.placementChoice:has(:checked) {
+  background: #e8f1ff;
+  border-color: #2056c7;
+  box-shadow: inset 0 0 0 1px #2056c7;
+}
+.placementChoice:focus-within {
+  outline: 2px solid #2056c7;
+  outline-offset: 2px;
+}
+.placementChoice input[type='radio'] {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: #2056c7;
+  flex: none;
+}
+#placementForm input[type='text'] {
+  width: 100%;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+#placementForm button.primary {
+  margin-top: 18px;
+}
+.placementScores .line {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  font-size: 14px;
+}
+.placementScores b {
+  white-space: nowrap;
+}
+.track .bypassed {
+  background: repeating-linear-gradient(45deg, #c7d7f0 0 3px, #edf3fe 3px 6px);
+}
+@media (max-width: 700px) {
+  .top .streak {
+    min-height: 39px;
+    padding: 6px;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .top .actions {
+    gap: 5px;
+  }
+  .top .streak .icon {
+    width: 19px;
+  }
+  .top {
+    gap: 5px;
+  }
+  .top > div:first-child {
+    min-width: 0;
+  }
+  .top h1 {
+    font-size: clamp(17px, 5.3vw, 23px);
+  }
+  .placementLink {
+    padding: 12px;
+    gap: 10px;
+  }
+  .placementLink .tile {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 410px) {
+  .top .miniPip {
+    display: none;
+  }
+  .top .language .icon {
+    display: none;
+  }
+  .top .actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 350px) {
+  main {
+    padding-inline: 10px;
+  }
+  .top .actions .square {
+    width: 34px;
+  }
+  .top .actions {
+    gap: 3px;
+  }
+  .top h1 {
+    font-size: 16px;
   }
 }

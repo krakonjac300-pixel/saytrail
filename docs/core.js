@@ -23,7 +23,7 @@ export function summary(sessions, today = day()) {
   }
   return { counts, streak, total: sessions.length, done: counts[today] || 0 }
 }
-export function analyze(course, sessions, today = day()) {
+export function analyze(course, sessions, today = day(), placements = {}) {
   const cards = {},
     completed = new Set()
   let attempts = 0,
@@ -50,8 +50,9 @@ export function analyze(course, sessions, today = day()) {
   }
   const sorted = Object.values(cards).sort((a, b) => a.next.localeCompare(b.next) || a.level - b.level)
   const due = sorted.filter((x) => x.next <= today).map((x) => x.i)
-  const path = course.weeks ? coursePath(course, completed, history) : null
-  const plan = course.sections ? studyPlan(course, { completed, history }) : null
+  const start = placements[course.id] ?? 0
+  const path = course.weeks ? coursePath(course, completed, history, start) : null
+  const plan = course.sections ? studyPlan(course, { completed, history }, path ? 0 : start) : null
   const next =
     path && !path.finished
       ? path.next
@@ -100,8 +101,8 @@ export function eligible(prefs, sessions, now) {
     age >= 0 && age < 60 && prefs.days.includes(now.getDay()) && !sessions.some((s) => s.date === day(now))
   )
 }
-export function message(course, sessions, now, follow = false) {
-  const state = analyze(course, sessions, day(now))
+export function message(course, sessions, now, follow = false, placements) {
+  const state = analyze(course, sessions, day(now), placements)
   const { due, next } = state
   const target = recommendation(state, day(now))
   const { streak } = summary(sessions, day(now))

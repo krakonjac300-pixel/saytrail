@@ -48,6 +48,7 @@ export function topicCheck(course, section, stats, shuffle) {
 export function sourceNote(item) {
   if (!item?.source) return ''
   const code = item.source
+  if (code === 'DE') return 'Saytrail · German in context'
   if (code === 'O') return 'Vocabulary reference · David J. Peterson, High Valyrian Glyph List'
   if (code.startsWith('T')) return 'Tatoeba contributors · ' + code.slice(1) + ' · tatoeba.org · CC BY 2.0 FR'
   if (code === 'W')

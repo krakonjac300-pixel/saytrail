@@ -13,7 +13,7 @@ export function scoreCheck(session) {
     session.answers.filter((x) => x.ok).length + Number(session.test.reading) + Number(session.test.gap)
   return { total, passed: total >= 7 && session.test.reading }
 }
-export function coursePath(course, completed, history) {
+export function coursePath(course, completed, history, start = 0) {
   const attempts = course.weeks.map(() => [])
   const repairs = new Set()
   for (const s of history) {
@@ -24,7 +24,9 @@ export function coursePath(course, completed, history) {
     if (s.repair !== undefined) repairs.add(s.repair)
   }
   let index = course.weeks.findIndex(
-    (w, i) => !w.lessons.every((n) => completed.has(n)) || !attempts[i].some((s) => scoreCheck(s).passed),
+    (w, i) =>
+      i >= start &&
+      (!w.lessons.every((n) => completed.has(n)) || !attempts[i].some((s) => scoreCheck(s).passed)),
   )
   const finished = index < 0
   if (finished) index = course.weeks.length - 1
@@ -36,10 +38,14 @@ export function coursePath(course, completed, history) {
   const available = course.weeks
     .slice(0, index + 1)
     .flatMap((w) => w.lessons)
-    .filter((n) => completed.has(n) || n === next)
+    .filter(
+      (n) =>
+        completed.has(n) || n === next || course.weeks.slice(0, start).some((w) => w.lessons.includes(n)),
+    )
   const extra = course.units.findIndex((_, n) => n >= course.coreLength && !completed.has(n))
   return {
     extra,
+    start,
     index,
     week,
     finished,
@@ -94,7 +100,7 @@ export function recommendation(stats, today) {
     return {
       action: 'review',
       title: 'Keep it fresh',
-      detail: 'All 28 checkpoints passed. Return to your weakest items.',
+      detail: 'Your plan is complete. Return to your weakest items.',
       label: 'Review',
     }
   if (path.repair)
@@ -137,8 +143,8 @@ export function checkQueue(course, stats, random = Math.random) {
     return ties[Math.floor(random() * ties.length)]
   }
   const ids = week.lessons.map((unit) => pick(cardIds(unit)))
-  const earlier = course.weeks.slice(0, index).flatMap((w) => w.lessons)
-  const mixed = (index ? earlier : week.lessons).flatMap(cardIds).filter((i) => !ids.includes(i))
+  const earlier = course.weeks.slice(stats.path.start ?? 0, index).flatMap((w) => w.lessons)
+  const mixed = (earlier.length ? earlier : week.lessons).flatMap(cardIds).filter((i) => !ids.includes(i))
   ids.push(pick(mixed))
   const count = 2 + Math.floor(index / 8)
   const order = ids.map((i) => ({ i, position: random() })).sort((a, b) => a.position - b.position)

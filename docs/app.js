@@ -1,3 +1,4 @@
+import { openAssessment } from './assessment.js'
 import { transfer } from './transfer.js'
 import { conversation, visitPlan, detailQuiz } from './conversation.js'
 import { coaching, guideQuestions, weekReport } from './guide.js'
@@ -5,7 +6,7 @@ import { listener, compareWords } from './speaking.js'
 import { clips, clipFor } from './speech.js'
 import { compareVoice } from './recorder.js'
 import { sourceNote, topicCheck } from './topics.js'
-import { reviewPlan, stages, checkQueue, repairQueue, scoreCheck, recommendation } from './path.js'
+import { cardIds, reviewPlan, stages, checkQueue, repairQueue, scoreCheck, recommendation } from './path.js'
 import { pronunciation, spokenText } from './speech.js'
 import { makeEffects } from './effects.js'
 import { phone, localRequest, authorize } from './phone.js'
@@ -74,7 +75,7 @@ function sync(data) {
   state = data
   p = round ? { ...state.prefs, lang: round.lang } : state.prefs
   c = courses[p.lang]
-  stats = analyze(c, state.sessions, state.date)
+  stats = analyze(c, state.sessions, state.date, p.placements)
   global = summary(state.sessions, state.date)
 }
 async function update(patch) {
@@ -86,6 +87,12 @@ function dialog(title, content) {
   modal.scrollTop = 0
 }
 function frame(content) {
+  const flame = btn(
+    'streak',
+    icon('flame', 22) + '<b>' + global.streak + '</b>',
+    'streak',
+    'Streak, ' + plural(global.streak, 'day'),
+  )
   const mobileLogo = '<img src="./logo.svg" alt="">'
   const nav = Object.entries(pages)
     .map(
@@ -96,7 +103,7 @@ function frame(content) {
   app.innerHTML = `<aside><a class="brand" href="#today">${mobileLogo}Saytrail</a><nav>${nav}</nav>
  <div class="foot">${btn('reminders', icon('bell') + 'Reminders')}${btn('settings', icon('settings') + 'Settings')}</div></aside>
  <main><header class="top"><div><h1><img class="miniPip" src="./logo.svg" alt="Saytrail">${pages[route][0]}</h1><p><span class="phone-course">${c.name} · </span>${new Date().toLocaleDateString('en-US', { ...(innerWidth > 550 ? { weekday: 'long' } : {}), month: innerWidth > 550 ? 'long' : 'short', day: 'numeric' })}</p></div>
- <div class="actions">${btn('streak', icon('flame', 22) + '<b>' + global.streak + '</b>', 'streak', 'Streak, ' + plural(global.streak, 'day'))}
+ <div class="actions">${flame}
  ${btn('languages', badge(c) + '<span>' + c.name + '</span>' + icon('chevron-down', 16), 'language', 'Switch language, ' + c.name)}
  ${btn('reminders', icon('bell'), 'square outline', 'Reminders')}${btn('settings', icon('settings'), 'square outline mobile', 'Settings')}</div></header>
  ${content}</main>`
@@ -119,10 +126,43 @@ function discussionLink() {
     'row explore',
   )
 }
+function placementLink() {
+  const placed = !!p.placements?.[c.id]
+  return btn(
+    'placement',
+    '<span class="tile">' +
+      icon('map-pin', 22) +
+      '</span><span class="grow"><b>' +
+      (placed ? 'Retake placement' : 'Already know some ' + esc(c.name) + '?') +
+      '</b><small>' +
+      (placed ? 'Change your starting point' : 'Skip ahead with a placement test') +
+      '</small></span>' +
+      icon('chevron-right', 18),
+    'row placementLink',
+  )
+}
+function placement() {
+  const course = c
+  speech.stop()
+  openAssessment({
+    course,
+    state,
+    dialog,
+    modal,
+    esc,
+    apply: async (start, reset) => {
+      const snapshot = await request('placement', { lang: course.id, start, reset })
+      sync(snapshot)
+      home()
+      window.scrollTo(0, 0)
+      toast(reset ? 'Placement removed' : 'Starting point saved')
+    },
+  })
+}
 function guideCard(showCheck = true) {
   const { index, blocks, units, done, finished, next, misses } = stats.plan
   if (finished)
-    return '<section class="panel"><h3>All stages passed</h3><p>Keep revisiting missed items and try a conversation.</p></section>'
+    return '<section class="panel"><h3>Study plan complete</h3><p>Keep revisiting missed items and try a conversation.</p></section>'
   return `<section class="panel guide">
     <div class="line"><small>STAGE ${index + 1} OF ${blocks.length}</small>${btn('plan', 'View plan', 'link')}</div>
     <h3>${next === undefined ? 'Ready to check yourself' : esc(c.units[next][0])}</h3>
@@ -141,7 +181,7 @@ function openPlan() {
         (
           units,
           i,
-        ) => `<details class="topic" ${i === index ? 'open' : ''}><summary><b>Stage ${i + 1}</b><small>${i < index ? 'Passed' : i === index ? 'Current' : 'Later'}</small></summary>
+        ) => `<details class="topic" ${i === index ? 'open' : ''}><summary><b>Stage ${i + 1}</b><small>${i < stats.plan.start ? 'Before placement' : i < index ? 'Passed' : i === index ? 'Current' : 'Later'}</small></summary>
     <div class="stack">${units.map((n) => lessonRow(c.units[n], n)).join('')}
     ${i === index && stats.plan.next === undefined ? btn('guideCheck', 'Check myself', 'primary wide') : ''}</div></details>`,
       )
@@ -334,9 +374,16 @@ function today() {
   const i = stats.next,
     finished = i < 0
   const [title, , desc] = finished
-    ? ['You did it!', '', 'You’ve covered this course. Keep the phrases fresh with a quick review.']
+    ? [
+        'You did it!',
+        '',
+        stats.completed.size +
+          ' of ' +
+          c.units.length +
+          ' lessons completed. Explore any topics you skipped.',
+      ]
     : c.units[i]
-  return `<section class="hero"><div class="copy"><div class="kicker">${icon('book-open', 16)} ${!stats.plan.finished ? 'STAGE ' + (stats.plan.index + 1) : finished ? 'COURSE COMPLETE' : 'LESSON ' + (i + 1) + ' OF ' + c.units.length}</div>
+  return `<section class="hero"><div class="copy"><div class="kicker">${icon('book-open', 16)} ${!stats.plan.finished ? 'STAGE ' + (stats.plan.index + 1) : finished ? 'PLAN COMPLETE' : 'LESSON ' + (i + 1) + ' OF ' + c.units.length}</div>
  <h2>${target?.title || title}</h2><p>${esc(target?.detail || desc)}</p>
  ${btn(target?.action || (finished ? 'review' : 'unit:' + i), (target?.label || (finished ? 'Review phrases' : 'Start lesson')) + icon('arrow-right', 19), 'primary')}</div></section>
  <div class="columns"><section>${guideCard(target?.action !== 'guideCheck')}<div class="line sectionhead"><h2>Your lessons</h2>${btn('all', 'View all ' + icon('chevron-right', 15), 'link')}</div>
@@ -536,7 +583,11 @@ function render() {
     )
     filterBook()
     $('#query').oninput = () => filterBook()
-  } else frame({ today, practice, progress }[route]())
+  } else
+    frame(
+      (route === 'today' || route === 'practice' ? placementLink() : '') +
+        { today, practice, progress }[route](),
+    )
   if (location.hash === '#reminders') reminders()
   if (location.hash === '#resume') resume()
 }
@@ -631,7 +682,7 @@ function settings() {
     'Learning settings',
     `${voiceSummary()}${web ? web.installGuide : ''}${feedbackSettings()}<h3>Daily goal</h3><p>One finished lesson or practice session counts once. Your streak needs one session per day.</p><div class="actions goals">${[1, 2, 3, 5].map((n) => btn('goal:' + n, plural(n, 'lesson'), n === p.goal ? 'selected' : 'outline')).join('')}</div>
 
- <h3>Your data</h3><small>Saytrail 1.6.0 · ${c.units.length} ${c.name} lessons</small><p>Move completed sessions and bookmarks between devices with a JSON backup. Your reminders, audio clips and voice choices stay on this device.</p>${btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('restore', 'Import backup', 'outline')}<p role="status" id="fileStatus"></p> ${btn('reminders', 'Reminders', 'outline')}`,
+ <h3>Your data</h3><small>Saytrail 1.7.0 · ${c.units.length} ${c.name} lessons</small><p>Move placement, completed sessions and bookmarks between devices with a JSON backup. Your reminders, audio clips and voice choices stay on this device.</p>${btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('restore', 'Import backup', 'outline')}<p role="status" id="fileStatus"></p> ${btn('reminders', 'Reminders', 'outline')}`,
   )
 }
 function reminders() {
@@ -691,7 +742,7 @@ function reminders() {
           fmt(minutes % 60) +
           ' only if you haven’t practiced.'
       : 'No follow-up.'
-    const msg = message(c, state.sessions, new Date())
+    const msg = message(c, state.sessions, new Date(), false, p.placements)
     $('#sample-title').textContent = msg.subject
     $('#sample-body').textContent = msg.body
     $('#timing').textContent =
@@ -731,7 +782,7 @@ async function testNotification() {
   const result = $('#testResult')
   try {
     await allowNotifications()
-    const msg = message(c, state.sessions, new Date())
+    const msg = message(c, state.sessions, new Date(), false, p.placements)
     if (phone) {
       if (!phone.testNotice(msg.subject, msg.body)) throw Error('Check Android notification settings.')
     } else {
@@ -814,7 +865,7 @@ function refreshRows() {
       const id = row.querySelector('.checkVoice')?.dataset.a.split(':')[1]
       if (id !== undefined) row.outerHTML = phrase(c.items[id], v)
     }
-  } else if (route === 'practice') frame(practice())
+  } else if (route === 'practice') frame(placementLink() + practice())
   else if (route === 'book' && $('#query')) filterBook(bookLimit)
 }
 function refreshVoices() {
@@ -993,7 +1044,7 @@ function begin(mode, n) {
   const unit = mode === 'unit' ? n : null
   const scene = mode === 'scene' ? scenes(c).find((s) => s[0] === n) : null
   if (scene) ids = [n, n + 1, n + 2, n + 3]
-  if (unit !== null) ids = [0, 1, 2, 3].map((x) => n * 4 + x)
+  if (unit !== null) ids = cardIds(n)
   if (mode === 'quiz') ids = topicCheck(c, n, stats, shuffle)
   if (mode === 'random')
     ids = shuffle(
@@ -1028,7 +1079,7 @@ function begin(mode, n) {
     if (stats.plan.finished || stats.plan.next !== undefined) return
     ids = guideQuestions(stats.plan, stats, shuffle)
   }
-  if (!ids.length) ids = [0, 1, 2, 3]
+  if (!ids.length) ids = cardIds(Math.max(0, stats.next))
   const order = mode === 'review' && stats.due.length ? ids : shuffle(ids)
   const queue = order.map((i, j) => ({
     i,
@@ -1251,7 +1302,7 @@ async function finish() {
   if (r.mode === 'guide') {
     const passed = score >= 7
     effects.cue(passed ? 'finish' : 'retry')
-    return sessionFrame(`<div class="complete">${medal(passed)}<h2>${passed ? 'Stage passed' : 'Practice these again'}</h2><p>${score} of 8 on your first try. ${passed ? 'Continue with a new set of lessons.' : 'Aim for seven without hints. The next check mixes in your weak items.'}</p>
+    return sessionFrame(`<div class="complete">${medal(passed)}<h2>${passed ? 'Stage passed' : 'Practice these again'}</h2><p>${score} of 8 on your first try. ${passed ? (stats.plan.finished ? 'Your plan is complete. Explore other topics or review your mistakes.' : 'Continue with a new set of lessons.') : 'Aim for seven without hints. The next check mixes in your weak items.'}</p>
       ${Object.values(r.answers)
         .filter((a) => !a.ok)
         .map((a) => phrase(c.items[a.i]))
@@ -1274,6 +1325,7 @@ function home() {
   render()
 }
 async function act(a, n) {
+  if (a === 'placement') return placement()
   if (a === 'plan') return openPlan()
   if (a === 'detailsQuiz') return comprehension()
   if (a === 'clips') return recordedExamples()
@@ -1444,12 +1496,21 @@ modal.addEventListener('close', () => {
   }
   if (location.hash === '#reminders') history.replaceState(null, '', '#today')
 })
+async function showRoute() {
+  const intent = location.hash.match(/^#placement-([a-z]{2,3})$/)?.[1]
+  if (!intent || !Object.hasOwn(courses, intent)) return render()
+  history.replaceState(null, '', '#today')
+  if (intent !== c.id) await update({ lang: intent })
+  onlySaved = false
+  render()
+  if (location.hash === '#today' && c.id === intent) placement()
+}
 window.addEventListener('hashchange', () => {
   speech.stop()
   round = null
   sync(state)
   modal.close()
-  render()
+  showRoute().catch(() => toast('Could not open the placement test. Try again.'))
   window.scrollTo(0, 0)
 })
 window.addEventListener('keydown', (e) => {
@@ -1514,7 +1575,7 @@ async function load() {
         }
       })
     }
-    render()
+    await showRoute()
     setInterval(async () => {
       try {
         if (round?.phase === 'done' && !modal.open && day() !== state.date) round = null
@@ -1541,15 +1602,22 @@ function pathRow(n, position) {
   const done = stats.completed.has(n),
     active = stats.next === n
   const [title, glyph] = c.units[n]
-  const label = done ? 'Completed' : active ? 'Ready to learn' : 'Finish the lesson above'
-  return `<button data-a="unit:${n}" class="row lesson" ${!done && !active ? 'disabled' : ''}>
+  const bypassed = stats.path.available.includes(n) && !active && !done
+  const label = done
+    ? 'Completed'
+    : active
+      ? 'Ready to learn'
+      : bypassed
+        ? 'Before placement'
+        : 'Finish the lesson above'
+  return `<button data-a="unit:${n}" class="row lesson" ${!done && !active && !bypassed ? 'disabled' : ''}>
  <span class="tile tone${position}">${icon(glyph, 22)}</span><span class="grow"><b>${title}</b><small>Lesson ${position + 1} · ${label}</small></span>${done ? '<span class="green">' + icon('circle-check') + '</span>' : active ? icon('arrow-right', 18) : icon('clock', 17)}</button>`
 }
 function trailHeader() {
   const { index, week, passed, finished, learned } = stats.path
-  return `<section class="trailHead"><div class="line"><div><small>${finished ? '28 weeks passed' : 'Week ' + (index + 1) + ' of 28'} · ${stages[Math.floor(index / 4)]}</small>
+  return `<section class="trailHead"><div class="line"><div><small>${finished ? 'Weekly plan complete' : 'Week ' + (index + 1) + ' of 28'} · ${stages[Math.floor(index / 4)]}</small>
  <h2>${week.title}</h2></div>${btn('map', icon('map-pin', 16) + ' Course plan', 'outline')}</div>
- <div class="track" aria-label="${passed} of 28 weeks passed">${c.weeks.map((w, i) => '<i class="' + (i < passed ? 'passed' : i === index ? 'here' : '') + '"></i>').join('')}</div>
+ <div class="track" aria-label="${passed - stats.path.start} weeks passed after placement">${c.weeks.map((w, i) => '<i class="' + (i < stats.path.start ? 'bypassed' : i < passed ? 'passed' : i === index ? 'here' : '') + '"></i>').join('')}</div>
  <p>${finished ? 'Revisit any week to keep practicing.' : learned + ' of 5 lessons complete · ' + (learned < 5 ? 'Then a short checkpoint.' : 'Checkpoint available.')}</p></section>`
 }
 function weekLessons(index) {
@@ -1557,7 +1625,14 @@ function weekLessons(index) {
   const w = c.weeks[index]
   const passed = index < stats.path.passed
   const open = passed || next === -1
-  const check = passed ? 'Checkpoint passed' : repair ? 'Review mistakes' : 'Weekly checkpoint'
+  const check =
+    index < stats.path.start
+      ? 'Before placement'
+      : passed
+        ? 'Checkpoint passed'
+        : repair
+          ? 'Review mistakes'
+          : 'Weekly checkpoint'
   const explanation = passed
     ? 'Try the reading and speaking task'
     : open
@@ -1575,7 +1650,7 @@ function courseMap() {
       const best = Math.max(0, ...path.attempts[i].map((s) => scoreCheck(s).total))
       return (
         (i % 4 ? '' : '<h3>' + stages[i / 4] + '</h3>') +
-        `<details class="weekMap" ${active ? 'open' : ''}><summary><small>Week ${i + 1}</small><b>${week.title}</b><small>${passed ? 'Passed' : active ? 'Current' : 'Later'}</small></summary>
+        `<details class="weekMap" ${active ? 'open' : ''}><summary><small>Week ${i + 1}</small><b>${week.title}</b><small>${i < path.start ? 'Before placement' : passed ? 'Passed' : active ? 'Current' : 'Later'}</small></summary>
  ${passed || active ? weekLessons(i) : '<p>' + week.lessons.map((n) => c.units[n][0]).join(' · ') + '</p><p>Pass week ' + i + ' to unlock.</p>'}
  ${path.attempts[i].length ? '<p>' + plural(path.attempts[i].length, 'attempt') + ' · Best score ' + best + '/8</p>' : ''}</details>`
       )
@@ -1608,7 +1683,7 @@ function pathToday() {
   const unit = c.units[path.next]
   const detail = next.detail || unit[2]
   const label = path.finished
-    ? '28 weeks complete'
+    ? 'Weekly plan complete'
     : 'Week ' +
       (path.index + 1) +
       ' · ' +
@@ -1619,7 +1694,7 @@ function pathToday() {
  <div class="columns"><section>${browseLink()}${discussionLink()}${path.finished ? guideCard() : ''}${trailHeader()}${weekLessons(path.index)}</section>
  <div class="stack">${daily()}
  ${btn('review', icon('layers', 24) + '<span class="grow"><b>Quick review</b><small>' + (stats.due.length ? stats.due.length + ' due now' : 'Practice four items') + '</small></span>' + icon('arrow-right', 18), 'row review')}
- ${path.passed ? btn('task:' + (path.passed - 1), icon('messages-square', 22) + '<span class="grow"><b>Speak and write</b><small>' + c.weeks[path.passed - 1].title + '</small></span>', 'row') : ''}
+ ${path.passed > path.start ? btn('task:' + (path.passed - 1), icon('messages-square', 22) + '<span class="grow"><b>Speak and write</b><small>' + c.weeks[path.passed - 1].title + '</small></span>', 'row') : ''}
  <section class="panel"><h3>This week’s rhythm</h3><p>Days 1 to 5 · One new lesson and a short review.</p><p>Day 6 · Try eight questions without hints.</p><p>Day 7 · Retell the story and write a reply. Take more time whenever you need it.</p></section></div></div>`
 }
 function startCheck(repair) {
@@ -1677,7 +1752,7 @@ function checkComplete(r) {
       (r.week + 1) +
       ' passed. ' +
       (stats.path.finished
-        ? 'You’ve passed all 28 checkpoints. Keep revisiting the readings and speaking tasks.'
+        ? 'Your weekly plan is complete. Keep revisiting the readings and speaking tasks.'
         : 'Week ' + (r.week + 2) + ' is open. Try the speaking and writing task before moving on.')
     : check
       ? r.extra.reading

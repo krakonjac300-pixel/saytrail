@@ -1,3 +1,4 @@
+import { addGerman } from './german.js'
 import { expand } from './topics.js'
 import { extendSlovenian } from './curriculum.js'
 import { words, extra, tips, variants } from './slovenian.js'
@@ -180,3 +181,4 @@ add(
   short,
 )
 for (const course of Object.values(courses)) expand(course)
+addGerman(courses.de)

@@ -38,7 +38,7 @@ test('All 45 libraries have contiguous chapters and four distinct cards per less
       }
     }
   }
-  assert.equal(total, 23451)
+  assert.equal(total, 23476)
 })
 test('Completed supplemental lessons count towards progress without bypassing a Slovenian checkpoint', () => {
   const sl = courses.sl
@@ -114,7 +114,22 @@ test('Closing during permission request discards the stream without recording', 
   assert.equal(player.hidden, true)
 })
 test('Published offline modules match the source', () => {
-  for (const file of ['courses', 'topics', 'library', 'speech', 'app', 'recorder']) {
+  for (const file of [
+    'courses',
+    'topics',
+    'library',
+    'speech',
+    'app',
+    'recorder',
+    'placement',
+    'assessment',
+    'german',
+    'guide',
+    'core',
+    'path',
+    'phone',
+    'backup',
+  ]) {
     assert.ok(readFileSync('docs/' + file + '.js').equals(readFileSync('public/' + file + '.js')), file)
     assert.ok(readFileSync('docs/sw.js', 'utf8').includes('"' + file + '.js"'))
   }
