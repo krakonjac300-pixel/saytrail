@@ -61,8 +61,8 @@ test('German prompts require production in every round and preserve keyboard equ
   }
   assert.ok(matches(de, rounds[4].questions[0], ' WÄRE! '))
   assert.ok(!matches(de, rounds[4].questions[0], 'war'))
-  assert.equal(de.units.length, 750)
-  assert.equal(de.items.length, 3000)
+  assert.equal(de.units.length, 760)
+  assert.equal(de.items.length, 3040)
   assert.equal(de.units[745][0], 'Diplomatic disagreement')
   assert.deepEqual(guideBlocks(de)[144], [369, 399, 429, 459, 489])
 })
@@ -102,7 +102,7 @@ test('All courses produce answerable assessments and a playable next lesson', ()
   }
 })
 test('Each placed German stage can be finished, failed, retried and advanced without hidden prerequisites', () => {
-  for (const start of targets) {
+  for (const start of [...targets,150,151]) {
     const sessions = []
     const state = () => analyze(de, sessions, today, { de: start })
     const first = state()
@@ -124,7 +124,7 @@ test('Each placed German stage can be finished, failed, retried and advanced wit
     }
     const result = state()
     assert.equal(result.plan.index, start + 1)
-    if (start === 149) {
+    if (start === 151) {
       assert.ok(result.plan.finished)
       assert.equal(result.next, -1)
     } else assert.equal(result.next, guideBlocks(de)[start + 1][0])

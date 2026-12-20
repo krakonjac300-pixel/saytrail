@@ -69,7 +69,12 @@ export function guideQuestions(plan, stats, shuffle) {
 }
 export function coaching(c, unit) {
   if (unit >= c.focusStart) return c.units[unit][2]
-  if (unit < c.coreLength) return dialogues[c.id]?.note || focusNotes[c.id]
+  if (unit < c.coreLength)
+    return (
+      dialogues[c.id]?.note ||
+      focusNotes[c.id] ||
+      'Say each phrase aloud. Cover the text, recall it from the prompt and check yourself.'
+    )
   const items = c.items.slice(unit * 4, unit * 4 + 4)
   if (items.some((x) => x.picture))
     return 'Name each picture without looking. Then describe one object to someone who cannot see it.'

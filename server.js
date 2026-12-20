@@ -31,6 +31,11 @@ const types = {
 const assets = [
   'placement.js',
   'assessment.js',
+  'reading.js',
+  'flags.svg',
+  'catalog.js',
+  'starters.js',
+  'pictures.js',
   'german.js',
   'backup.js',
   'transfer.js',

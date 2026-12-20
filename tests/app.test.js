@@ -10,7 +10,7 @@ function attempt(date, ok, typed = false) {
   return { lang: 'es', date, unit: null, answers: [{ i: 0, ok, typed }] }
 }
 test('Every course and situation is answerable', () => {
-  assert.equal(Object.keys(courses).length, 45)
+  assert.equal(Object.keys(courses).length, 72)
   for (const c of Object.values(courses)) {
     assert.equal(c.items.length, c.units.length * 4)
     for (const entry of c.items) {

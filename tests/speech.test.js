@@ -15,7 +15,7 @@ const inventory = [
 test('Every course rejects the other 44 courses and keeps the text intact', () => {
   let samples = 0
   const catalog = Object.values(courses)
-  assert.equal(catalog.length, 45)
+  assert.equal(catalog.length, 72)
   for (const course of catalog) {
     const list = voiceList(
       course,
@@ -33,7 +33,7 @@ test('Every course rejects the other 44 courses and keeps the text intact', () =
       samples++
     }
   }
-  assert.equal(samples, 93860 + 25 * 4)
+  assert.equal(samples, 93860 + 35 * 4 + 27 * 420)
 })
 test('Exact regions, legacy language tags, and distinct Chinese varieties', () => {
   for (const [id, tag] of [

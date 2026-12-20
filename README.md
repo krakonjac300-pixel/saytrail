@@ -2,7 +2,7 @@
 
 <img src="public/logo.png" width="92" alt="Pip, the Saytrail cat">
 
-Practice 45 languages with 23,476 short lessons, picture vocabulary and spaced review. No account is needed. Lessons vary by course. See [all 45 lesson counts](CATALOG.md) and [the comparison with other language apps](research/comparison.md).
+Practice 61 languages with 22,359 short lessons, picture vocabulary and spaced review. No account is needed. Lessons vary by course. See [the catalog and previous courses](CATALOG.md) and [the comparison with other language apps](research/comparison.md).
 
 Open **Today** or **Practice** and tap **Explore**. Search by topic, word or phrase. Each lesson introduces four items. After finishing one, return to that topic and choose **Check my recall**. It draws up to eight studied items, prioritizing lower review levels. A quiz counts as practice. It does not certify proficiency.
 
@@ -14,13 +14,19 @@ Slovenian includes 493 lessons. The [28-week learning plan](COURSE.md) has 140 g
 
 German has up to six rounds, each with three multiple-choice questions and two written answers. Four correct answers unlock the next round. The first round below that threshold sets your suggested entry point. If you clear every round, start with diplomatic disagreement. Review missed answers before choosing **Use this starting point**. Closing the preview keeps your current plan.
 
-German includes 25 new lessons in five groups. Learners who clear the first two rounds can go straight to these lessons. The intervening vocabulary library stays open in **Explore**. The other courses sample up to two introductory stages or weeks. These are short course checks. They do not measure conversational fluency or certify a CEFR level.
+German includes 35 focused lessons in seven groups. Two final stories follow a cinema reopening and a bus service trial. Learners who clear the first two rounds can go straight to these lessons. The intervening vocabulary library stays open in **Explore**. The other courses sample up to two introductory stages or weeks. These are short course checks. They do not measure conversational fluency or certify a CEFR level.
 
 Your starting point is separate from lessons, bookmarks and streaks. Retaking the test can advance your starting point. To return to the first unfinished step, open **Retake placement** and choose **Remove placement**. Exported backups include your starting points. An existing placement on the receiving device takes priority.
 
+## Daily and weekly goals
+
+Tap the flame to see your daily goal and best streak, set reminders or share a five-day challenge. The weekly count covers the last seven days across all courses. Only distinct days with a completed session add to the streak. Every seven practice days in a streak earn one automatic rest day. You can hold one at a time. Two consecutive missed days reset the streak. Sharing creates a message with the weekly count and a course link. Sending it is your choice.
+
+In **Practice**, use **Read and listen** to paste your own passage. This text is discarded on close and playback requires a voice reported as local. German and Slovenian include six short stories between them. Choose a situation in **Conversation practice**. A follow-up after seven days changes a detail from your first exchange. Only the score, situation number and follow-up status are saved with the session.
+
 ## Study and check your progress
 
-Each course has a plan. The 4,676 stages cover all lessons outside the Slovenian weekly plan. A stage normally includes five lessons. The app alternates topics after the introductory units. Complete the stage, then answer eight questions. Seven first-try correct answers move you on. Earlier material returns in later checks. **Explore** stays open for independent study.
+Each course has a plan. The 5,245 stages in the full package cover all lessons outside the Slovenian weekly plan. A stage normally includes five lessons. The app alternates topics after the introductory units. Complete the stage, then answer eight questions. Seven first-try correct answers move you on. Earlier material returns in later checks. **Explore** stays open for independent study.
 
 * **Practice > Conversation practice** offers three turns with optional examples. There are café exchanges in 39 courses and short recall prompts in the other six. Try a follow-up after seven days. The score counts independent matches to example replies. Other wording can be valid. Compatible browsers with an installed model can also offer unscored [on-device AI conversation](https://developer.chrome.com/docs/ai/prompt-api). The Android app includes guided practice without requiring a model.
 * **Listen for details** asks you to follow two orders or recognize a short code. Reveal the text at any time. A transcript is provided when audio is unavailable.
@@ -77,8 +83,8 @@ Select the language button at the top. Start with **First conversations** in Slo
 
 The lesson order favors phrases and situations a beginner can reuse. This interpretation of 80/20 is a design hypothesis. No corpus coverage or learning speed percentage has been measured. The lessons do not assign a CEFR level.
 
-* 45 courses with 93,904 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
-* The original 160 situation drills across 37 courses use 21 original scenarios. The shorter tracks and English target do not include these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
+* 61 active courses and 11 previous courses with a combined 105,284 learning items, including prompts that recur across languages. All courses have searchable topics, word practice and optional voice comparison. Only the guided Slovenian course has weekly grammar and reading checks. Supplemental items come from multiple sources and may include variations in gender, region and register. The English course uses Spanish prompts. Other courses use English prompts. The interface is English.
+* The 241 situation drills across 64 courses use 21 original scenarios. The English target and some legacy tracks omit these drills. The smallest tracks emphasize introductory phrases and counting. See [content notes](CONTENT.md).
 * Items without a recording or matching device voice support text practice. An explicitly selected online voice may use a network service.
 * Use the displayed wording in typing mode. It tolerates basic punctuation and whitespace. Accents matter and Klingon preserves case. Alternative valid translations may require manual review.
 
@@ -90,7 +96,7 @@ On day six, aim for seven correct first answers out of eight, including the read
 
 ## Progress
 
-Every completed lesson or practice session counts toward the daily goal. One completed session protects the streak. Leaving partway through discards that session. Wrong answers recur before completion. A phrase needs both directions correct on first attempt in a regular lesson. A hint counts as needing review. A missed phrase is due immediately. Successful scheduled reviews advance to 1, 3, 7, 14 and 30 local calendar days. Extra correct practice leaves the schedule in place. Delayed recall measures typed attempts on due phrases studied on an earlier date. The daily goal and streak are shared across languages. Course coverage, recall and mistakes are per language.
+Every completed lesson or practice session counts toward the daily goal. One completed session protects the streak. Leaving partway through discards that session. Wrong answers recur before completion. A phrase needs both directions correct on first attempt in a regular lesson. A hint counts as needing review. A missed phrase is due immediately. Scheduled reviews use 1, 3, 7, 14 and 30 local calendar days as a base. Misses shorten the intervals and later independent typed recall can extend them. Extra correct practice leaves the schedule in place. Delayed recall measures typed attempts on due phrases studied on an earlier date. The daily goal and streak are shared across languages. Course coverage, recall and mistakes are per language.
 
 Desktop progress is in `data/learning.sqlite`, created on first run. All browsers pointed at this server share that profile. Use **Settings** to export progress and merge a backup. For a full desktop migration including local settings, stop the server and copy the data folder into a fresh copy. The ZIP does not contain any learner records. Anyone with access to the computer and the local address can see the profile. Do not expose this service to the internet.
 

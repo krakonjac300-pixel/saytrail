@@ -20,6 +20,8 @@ export function validSession(s) {
       x.score >= 0 &&
       x.score <= 3 &&
       typeof x.delayed === 'boolean' &&
+      (x.scene === undefined ||
+        (Number.isInteger(x.scene) && x.scene >= 0 && x.scene < (['de', 'sl'].includes(c.id) ? 5 : 2))) &&
       !s.test &&
       s.repair === undefined &&
       s.guide === undefined
@@ -96,7 +98,12 @@ export function readBackup(data) {
       answers: x.answers.map(({ i, ok, typed }) => ({ i, ok, typed })),
     }
     if (x.test) s.test = { week: x.test.week, reading: x.test.reading, gap: x.test.gap }
-    if (x.conversation) s.conversation = { score: x.conversation.score, delayed: x.conversation.delayed }
+    if (x.conversation)
+      s.conversation = {
+        score: x.conversation.score,
+        delayed: x.conversation.delayed,
+        ...(x.conversation.scene === undefined ? {} : { scene: x.conversation.scene }),
+      }
     if (x.repair !== undefined) s.repair = x.repair
     if (x.review === true) s.review = true
     if (x.guide !== undefined) s.guide = x.guide

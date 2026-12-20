@@ -1,9 +1,10 @@
+import { pictures } from './pictures.js'
 import { library } from './library.js'
 
 export function expand(course) {
   course.coreLength = course.units.length
   course.sections = []
-  for (const [topic, rows] of library[course.id]) {
+  for (const [topic, rows] of library[course.id] ?? pictures[course.id]) {
     const source = rows[0][2]
     const name =
       topic !== 'Mixed practice'

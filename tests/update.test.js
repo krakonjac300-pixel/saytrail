@@ -34,7 +34,7 @@ test('Stage paths cover every lesson once and checks sample every lesson and rec
       assert.ok(validSession({ ...base(c.id), guide: index, answers: answers(ids) }), c.id)
     }
   }
-  assert.equal(count, 4676)
+  assert.equal(count, 5245)
 })
 test('Rotated next lesson and seven independent answers required for advancement', () => {
   const c = courses.es

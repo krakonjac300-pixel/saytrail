@@ -29,7 +29,163 @@ export function detailQuiz(c, shuffle) {
   }
 }
 
-export function scenario(c, visit = 0) {
+const exchanges = {
+  de: [
+    [
+      'At the station',
+      [
+        'Wohin möchten Sie fahren?',
+        'Ask for a ticket to Berlin.',
+        'Eine Fahrkarte nach Berlin, bitte.',
+        'Ein Ticket nach Berlin, bitte.',
+        'Nach Berlin, bitte.',
+      ],
+      [
+        'Einfach oder hin und zurück?',
+        'Ask for a return ticket.',
+        'Hin und zurück, bitte.',
+        'Hin und zurück.',
+      ],
+      [
+        'Wie möchten Sie bezahlen?',
+        'Say you will pay by card.',
+        'Mit Karte, bitte.',
+        'Mit Karte.',
+        'Ich zahle mit Karte.',
+      ],
+    ],
+    [
+      'Changing a meeting',
+      [
+        'Passt Ihnen der Montag?',
+        'Explain that you cannot make Monday.',
+        'Am Montag kann ich leider nicht.',
+        'Montag passt mir nicht.',
+        'Ich kann am Montag nicht.',
+      ],
+      [
+        'Wann hätten Sie Zeit?',
+        'Suggest Tuesday morning.',
+        'Wie wäre es mit Dienstagvormittag?',
+        'Dienstagvormittag.',
+        'Am Dienstagvormittag.',
+      ],
+      [
+        'Um zehn Uhr?',
+        'Confirm that ten works.',
+        'Zehn Uhr passt mir.',
+        'Ja, um zehn Uhr.',
+        'Ja, das passt.',
+      ],
+    ],
+    [
+      'At the hotel',
+      [
+        'Was kann ich für Sie tun?',
+        'Say you have a reservation.',
+        'Ich habe eine Reservierung.',
+        'Ich habe reserviert.',
+      ],
+      ['Auf welchen Namen?', 'Give the name Weber.', 'Auf den Namen Weber.', 'Weber.', 'Auf Weber.'],
+      [
+        'Haben Sie noch Fragen?',
+        'Ask if breakfast is included.',
+        'Ist das Frühstück inbegriffen?',
+        'Ist das Frühstück inklusive?',
+        'Ist das Frühstück dabei?',
+      ],
+    ],
+  ],
+  sl: [
+    [
+      'At the station',
+      [
+        'Kam želite potovati?',
+        'Ask for a ticket to Ljubljana.',
+        'Eno vozovnico do Ljubljane, prosim.',
+        'Vozovnico za Ljubljano, prosim.',
+        'Do Ljubljane, prosim.',
+      ],
+      [
+        'Enosmerno ali povratno?',
+        'Ask for a return ticket.',
+        'Povratno, prosim.',
+        'Povratno.',
+        'Povratno vozovnico, prosim.',
+      ],
+      [
+        'Kako želite plačati?',
+        'Say you will pay by card.',
+        'S kartico, prosim.',
+        'S kartico.',
+        'Plačam s kartico.',
+      ],
+    ],
+    [
+      'Changing a meeting',
+      [
+        'Vam ustreza ponedeljek?',
+        'Say you cannot make Monday.',
+        'V ponedeljek ne morem.',
+        'V ponedeljek žal ne morem.',
+      ],
+      ['Kdaj imate čas?', 'Suggest Tuesday morning.', 'V torek dopoldne.', 'V torek zjutraj.'],
+      ['Ob desetih?', 'Confirm ten works.', 'Da, ob desetih.', 'Ja, ob desetih.', 'Ob desetih mi ustreza.'],
+    ],
+    [
+      'At the hotel',
+      [
+        'Kako vam lahko pomagam?',
+        'Say you have a reservation.',
+        'Imam rezervacijo.',
+        'Rezerviral sem sobo.',
+        'Rezervirala sem sobo.',
+      ],
+      ['Na katero ime?', 'Give the name Novak.', 'Na ime Novak.', 'Novak.'],
+      [
+        'Imate še kakšno vprašanje?',
+        'Ask if breakfast is included.',
+        'Ali je zajtrk vključen?',
+        'Je zajtrk vključen?',
+        'Ali je zajtrk vključen v ceno?',
+      ],
+    ],
+  ],
+}
+const changes = {
+  de: [
+    [0, 'Ask for a ticket to Hamburg.', 'Eine Fahrkarte nach Hamburg, bitte.', 'Nach Hamburg, bitte.'],
+    [
+      1,
+      'Suggest Friday morning.',
+      'Wie wäre es mit Freitagvormittag?',
+      'Am Freitagvormittag.',
+      'Freitagvormittag.',
+    ],
+    [1, 'Give the name Klein.', 'Auf den Namen Klein.', 'Klein.', 'Auf Klein.'],
+  ],
+  sl: [
+    [0, 'Ask for a ticket to Maribor.', 'Eno vozovnico do Maribora, prosim.', 'Do Maribora, prosim.'],
+    [1, 'Suggest Friday morning.', 'V petek dopoldne.', 'V petek zjutraj.'],
+    [1, 'Give the name Kovač.', 'Na ime Kovač.', 'Kovač.'],
+  ],
+}
+export function scenario(c, visit = 0, delayed = false) {
+  const exchange = exchanges[c.id]?.[(visit % 5) - 2]
+  if (exchange) {
+    const [title, ...rows] = exchange
+    if (delayed) {
+      const [index, task, ...answers] = changes[c.id][(visit % 5) - 2]
+      rows[index] = [rows[index][0], task, ...answers]
+    }
+    return rows.map(([line, task, model, ...alternatives]) => ({
+      title,
+      line,
+      task,
+      model,
+      accept: [model, ...alternatives],
+    }))
+  }
   const d = dialogues[c.id]
   const at = (i) => c.items[i].word
   if (d) {
@@ -68,7 +224,7 @@ export function scenario(c, visit = 0) {
     tlh: [4, visit % 2 ? 2 : 1, 6],
     qhv: [0, visit % 2 ? 2 : 1, 3],
   }
-  return sets[c.id].map((i) => ({
+  return (sets[c.id] ?? [0, visit % 2 ? 5 : 4, 2]).map((i) => ({
     line: '',
     task: 'Say “' + c.items[i].hint + '” in ' + c.name + '.',
     model: at(i),
@@ -89,6 +245,35 @@ export function replyType(c, turn, input) {
   const key = (s) => normalize(s, c.id).replace(/[;:،…\s]/gu, '')
   if (!key(input)) return 'unknown'
   if (turn.accept.some((x) => key(x) === key(input))) return 'match'
+  if (turn.other && ['de', 'sl'].includes(c.id)) {
+    const coffee = key(turn.model).includes(c.id === 'de' ? 'kaffee' : 'kavo')
+    const variants =
+      c.id === 'de'
+        ? [
+            ['ein Wasser', 'ein Glas Wasser', 'Wasser'],
+            ['einen Kaffee', 'Kaffee'],
+          ]
+        : [
+            ['kozarec vode', 'en kozarec vode', 'vodo'],
+            ['eno kavo', 'kavo'],
+          ]
+    for (const [i, forms] of variants.entries()) {
+      const prefixes =
+        c.id === 'de'
+          ? ['', 'ich hätte gern', 'ich hätte gerne', 'ich möchte', 'bitte']
+          : ['', 'rad bi', 'rada bi', 'prosim za']
+      if (
+        forms.some((form) =>
+          prefixes.some((prefix) =>
+            ['', c.id === 'de' ? 'bitte' : 'prosim'].some(
+              (end) => normalize([prefix, form, end].join(' '), c.id) === normalize(input, c.id),
+            ),
+          ),
+        )
+      )
+        return !!i === coffee ? 'match' : 'alternative'
+    }
+  }
   if (turn.other && key(turn.other) === key(input)) return 'alternative'
   return 'unknown'
 }
@@ -116,7 +301,9 @@ export function conversation({
   host = window,
 }) {
   const { visit, due } = visitPlan(stats.history, today)
-  const turns = scenario(c, due ? 1 : visit)
+  const first = stats.history.find((s) => s.conversation)?.conversation.scene ?? 0
+  let selected = due ? (first < 2 ? 1 - first : first) : visit % (exchanges[c.id] ? 5 : 2)
+  let turns = scenario(c, selected, due)
   let index = 0,
     score = 0,
     helped = false,
@@ -147,7 +334,8 @@ export function conversation({
     dialog(
       c.name + ' conversation',
       `
-      <small>${due ? 'One week later · ' : ''}Turn ${index + 1} of 3 · Guided practice</small>
+      <small>${due ? 'One week later · ' : ''}Turn ${index + 1} of 3 · ${t.title || 'Guided practice'}</small>
+      ${!index && !due && exchanges[c.id] ? '<label class="situation">Situation <select id="situation"><option value="0">Café · water</option><option value="1">Café · coffee</option>' + exchanges[c.id].map(([title], i) => '<option value="' + (i + 2) + '">' + title + '</option>').join('') + '</select></label>' : ''}
       <div id="turns" aria-live="polite"></div>
       ${t.line ? `<div class="sample"><bdi lang="${c.tag}">${esc(t.line)}</bdi> ${btn('playLine', 'Listen', 'link')}</div>` : ''}
       <h3>${esc(t.task)}</h3>
@@ -155,7 +343,8 @@ export function conversation({
       <div class="actions"><button type="submit" class="primary">Reply</button>${reader.available() ? '<button type="button" class="outline" id="talkMic">Speak</button>' : ''}</div></form>
       <p id="response" role="status"></p><div id="help"><button class="link" id="example">Show an example</button></div>
       <small>Practice with sample answers. Other wording can be valid. Only the result is saved.</small>
-      ${index === 0 && host.LanguageModel ? '<button id="freeChat" class="outline wide">Try on-device AI conversation</button>' : ''}`,
+
+      ${index === 0 && !due && selected < 2 && host.LanguageModel ? '<button id="freeChat" class="outline wide">Try on-device AI conversation</button>' : ''}`,
     )
     const log = modal.querySelector('#turns')
     log.append(...lines)
@@ -163,6 +352,18 @@ export function conversation({
     const form = modal.querySelector('form'),
       field = form.querySelector('input'),
       status = modal.querySelector('#response')
+    const selector = modal.querySelector('#situation')
+    if (selector) {
+      selector.value = String(selected)
+      selector.onchange = () => {
+        selected = Number(selector.value)
+        turns = scenario(c, selected)
+        helped = false
+        reader.cancel()
+        stop()
+        render()
+      }
+    }
     modal.querySelector('[data-a="playLine"]')?.addEventListener('click', () => speak(t.line))
     modal.querySelector('#talkMic')?.addEventListener('click', () => {
       stop()
@@ -197,7 +398,7 @@ export function conversation({
       modal.querySelector('#storeTalk').onclick = async (e) => {
         e.target.disabled = true
         try {
-          await save({ score, delayed: due })
+          await save({ score, delayed: due, scene: selected })
         } catch {
           e.target.disabled = false
           modal.querySelector('#saveResult').textContent = 'Could not save practice. Try again.'
@@ -205,6 +406,7 @@ export function conversation({
       }
     }
     function show() {
+      if (selector) selector.disabled = true
       helped = true
       modal.querySelector('#help').innerHTML =
         `<div class="sample"><bdi>${esc(t.model)}</bdi> <button class="link" id="hearModel">Listen</button></div><button class="link" id="skipTurn">Continue with help</button>`
@@ -270,6 +472,7 @@ export function conversation({
           session = local
           modal.querySelector('small').textContent = 'On-device AI · Free conversation'
           modal.querySelector('h3').textContent = 'Talk with the server in ' + c.name
+          modal.querySelector('#situation')?.parentElement.remove()
           modal.querySelector('#help').remove()
           ai.remove()
           status.textContent = 'AI replies may contain mistakes. This chat is not scored.'

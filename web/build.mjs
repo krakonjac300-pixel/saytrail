@@ -7,6 +7,11 @@ for (const path of [
   'app.js',
   'placement.js',
   'assessment.js',
+  'reading.js',
+  'flags.svg',
+  'catalog.js',
+  'starters.js',
+  'pictures.js',
   'german.js',
   'backup.js',
   'transfer.js',
@@ -40,7 +45,8 @@ for (const path of [
   files.set(path, readFileSync('public/' + path))
 }
 for (const path of ['install.js', 'app.webmanifest']) files.set(path, readFileSync('web/' + path))
-for (const path of ['Icons-License.txt', 'Font-License.txt', 'LICENSE']) files.set(path, readFileSync(path))
+for (const path of ['Flags-License.txt', 'Icons-License.txt', 'Font-License.txt', 'LICENSE'])
+  files.set(path, readFileSync(path))
 files.set(
   'index.html',
   readFileSync('public/index.html', 'utf8')

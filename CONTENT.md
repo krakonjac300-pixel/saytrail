@@ -1,6 +1,10 @@
 # Course notes
 
-This is a new introductory curriculum. The catalog includes the 44 targets identified in the [research notes](research/findings.md) plus a new Slovenian course. The guided Slovenian course has 140 units with 560 entries and 21 situation drills, including six local scenarios. Its language tag is sl-SI. Greeting references include the [Slovenian tourism board](https://www.slovenia.info/en/stories/learn-about-the-people-of-slovenia) and [Slovene common expressions](https://www.slov.si/sft/common.htm). The original course still needs fluent-speaker review. English serves as the prompt language except when learning English. Each target has original lists and practice logic. The course matrix, third-party exercises, original app text and audio were not copied into the product.
+This is a new introductory curriculum. The original library covered the 44 targets in the [research notes](research/findings.md) plus Slovenian. See the [current catalog](CATALOG.md) for active and previous courses.
+
+Version 1.8 adds 27 starter courses. Each includes 20 introductory entries and 400 picture labels from Unicode CLDR 48 in public/pictures.js. The Unicode notice in public/library.js applies to both files. The country flags use [flag-icons](https://github.com/lipis/flag-icons) 7.9.0 under the [MIT license](Flags-License.txt). The German continuation at stages 151 and 152, short stories and station, hotel and scheduling dialogues are original drafts.
+
+The guided Slovenian course has 140 units with 560 entries and 21 situation drills, including six local scenarios. Its language tag is sl-SI. Greeting references include the [Slovenian tourism board](https://www.slovenia.info/en/stories/learn-about-the-people-of-slovenia) and [Slovene common expressions](https://www.slov.si/sft/common.htm). The original course still needs fluent-speaker review. English serves as the prompt language except when learning English. Each target has original lists and practice logic. The course matrix, third-party exercises, original app text and audio were not copied into the product.
 
 The Slovenian path keeps the original 96 entries at their previous indices. The course adds 116 lessons, weekly readings, sentence completion and open responses. The [University of Ljubljana exam overview](https://www.centerslo.si/en/exams/slovene-language-exams/the-basic-level-exam/) informed the mix of skills. The [Greenberg reference grammar](https://fran.si/slovnice-in-pravopisi/pdf/2006Greenberg.pdf) provides background on forms and cases. This independent practice course has no exam affiliation or certified level. The weekly texts, questions and model responses are original drafts.
 
@@ -51,7 +55,7 @@ The café dialogues and coaching notes in public/dialogues.js are original draft
 
 ## Pronunciation review
 
-The automated tests check voice routing for all 45 courses, preservation of characters and the text sent to speech engines. They cannot validate how a device pronounces that text. Android reports [voice quality and network requirements](https://developer.android.com/reference/android/speech/tts/Voice). Browsers report [whether the service runs locally](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService).
+The automated tests check voice routing for all 72 courses, preservation of characters and the text sent to speech engines. They cannot validate how a device pronounces that text. Android reports [voice quality and network requirements](https://developer.android.com/reference/android/speech/tts/Voice). Browsers report [whether the service runs locally](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService).
 
 To review a course, run `node review-speech.mjs review-sl.csv sl` or omit the course ID to get all examples. The generated UTF-8 worksheet starts with every item marked Unreviewed. Use a fresh filename for each export.
 

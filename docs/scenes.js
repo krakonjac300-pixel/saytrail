@@ -153,7 +153,7 @@ const situations = [
   ],
 ]
 export function scenes(course) {
-  if (course.id === 'en' || course.coreLength < 6) return []
+  if (course.id === 'en' || (course.coreLength < 6 && !course.starter)) return []
   if (course.id === 'sl')
     return [
       ...situations.map((row) =>

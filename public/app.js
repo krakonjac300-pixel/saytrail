@@ -1,3 +1,5 @@
+import { reading } from './reading.js'
+import { catalog, flag, flags } from './catalog.js'
 import { openAssessment } from './assessment.js'
 import { transfer } from './transfer.js'
 import { conversation, visitPlan, detailQuiz } from './conversation.js'
@@ -12,7 +14,18 @@ import { makeEffects } from './effects.js'
 import { phone, localRequest, authorize } from './phone.js'
 import { scenes, calendar } from './scenes.js'
 import { courses } from './courses.js'
-import { day, shift, summary, followThrough, analyze, shuffle, options, accepts, message } from './core.js'
+import {
+  day,
+  shift,
+  summary,
+  correction,
+  followThrough,
+  analyze,
+  shuffle,
+  options,
+  accepts,
+  message,
+} from './core.js'
 const reader = listener(phone)
 let stopChat
 const web = window.saytrailWeb
@@ -36,7 +49,7 @@ const esc = (value) =>
 const btn = (a, html, cls = '', label = '') =>
   `<button data-a="${a}" class="${cls}" ${label ? 'aria-label="' + esc(label) + '"' : ''}>${html}</button>`
 const badge = (c) =>
-  `<i class="badge ${c.id}">${['es', 'fr', 'it', 'de', 'ja', 'sl'].includes(c.id) ? '' : c.id.toUpperCase()}</i>`
+  `<svg class="badge" aria-hidden="true" viewBox="0 0 640 480"><use href="./flags.svg#${flag(c.id)}"/></svg>`
 const pages = {
   today: ['Today', 'house'],
   practice: ['Practice', 'layers'],
@@ -90,8 +103,8 @@ function frame(content) {
   const flame = btn(
     'streak',
     icon('flame', 22) + '<b>' + global.streak + '</b>',
-    'streak',
-    'Streak, ' + plural(global.streak, 'day'),
+    'streak' + (global.done >= p.goal ? ' goalMet' : ''),
+    'Streak, ' + plural(global.streak, 'day') + ', ' + global.done + ' of ' + p.goal + ' sessions today',
   )
   const mobileLogo = '<img src="./logo.svg" alt="">'
   const nav = Object.entries(pages)
@@ -106,6 +119,7 @@ function frame(content) {
  <div class="actions">${flame}
  ${btn('languages', badge(c) + '<span>' + c.name + '</span>' + icon('chevron-down', 16), 'language', 'Switch language, ' + c.name)}
  ${btn('reminders', icon('bell'), 'square outline', 'Reminders')}${btn('settings', icon('settings'), 'square outline mobile', 'Settings')}</div></header>
+ ${btn('streak', `<b>${global.done >= p.goal ? 'Goal reached' : global.done ? 'Keep going' : 'Daily goal'}</b><progress value="${Math.min(global.done, p.goal)}" max="${p.goal}"></progress><span>${global.done} / ${p.goal} today</span>`, 'goalStrip')}
  ${content}</main>`
 }
 function discussionLink() {
@@ -356,10 +370,49 @@ function week() {
   return `<div class="week">${[...'MTWTFSS']
     .map((l, i) => {
       const d = shift(start, i),
-        met = global.counts[d] > 0
-      return `<div class="${d === state.date ? 'current' : ''}" title="${d}"><small>${l}</small><span class="${met ? 'met' : ''}">${met ? icon('check', 15) : ''}</span></div>`
+        met = global.counts[d] > 0,
+        rest = global.rests.includes(d)
+      return `<div class="${d === state.date ? 'current' : ''}" title="${d}"><small>${l}</small><span class="${met ? 'met' : ''}">${met ? icon('check', 15) : rest ? '★' : ''}</span></div>`
     })
     .join('')}</div>`
+}
+function accountability() {
+  const { days, best, streak, done, protection } = global
+  const message =
+    done >= p.goal
+      ? 'Daily goal complete. Come back tomorrow.'
+      : done
+        ? 'Your streak is safe. Finish ' + plural(p.goal - done, 'session') + ' to reach your goal.'
+        : streak
+          ? 'Finish one session today to keep your streak.'
+          : 'Complete a session to start your streak.'
+  const challenge =
+    `I practiced on ${days} of the last 7 days in Saytrail. Join me for a 5-day challenge this week! https://krakonjac300-pixel.github.io/saytrail/` +
+    (flags[c.id] ? '#placement-' + c.id : '')
+  dialog(
+    'Your streak',
+    `<section class="habit"><b>${icon('flame', 24)} ${plural(streak, 'day')} · Best ${best}</b><p>${message}</p>${btn('practiceNow', stats.due.length ? 'Review due phrases' : 'Practice now', 'primary')}</section>
+ ${daily()}
+ <h3>Weekly challenge · ${Math.min(5, days)}/5</h3><p>${days >= 5 ? 'Challenge complete!' : 'Practice on five different days.'} You practiced on ${plural(days, 'day')} in the last seven.</p>
+ <h3>${protection ? '★ Rest day ready' : 7 - (streak % 7) + ' more practice days to earn a rest'}</h3>
+ <p>Every seven practice days in a streak earn one automatic rest day. You can hold one. A star marks a protected day. Only practice days increase your streak.</p>
+ ${btn('reminders', icon('bell', 17) + ' Set reminders', 'outline')}
+ <details><summary>Challenge a friend</summary><p>Share your weekly count and a course link. Your history stays private.</p><textarea id="invite" readonly rows="4">${esc(challenge)}</textarea><button id="sendInvite" class="outline">Share or copy</button><p role="status" id="inviteStatus"></p></details>`,
+  )
+  $('#sendInvite').onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ text: challenge })
+      else {
+        await navigator.clipboard.writeText(challenge)
+        $('#inviteStatus').textContent = 'Copied. Paste into your chat.'
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        $('#invite').select()
+        $('#inviteStatus').textContent = 'Copy the selected invitation to share it.'
+      }
+    }
+  }
 }
 function daily() {
   const fraction = Math.min(global.done / p.goal, 1)
@@ -437,6 +490,17 @@ function practice() {
     : ''
   return (
     discussionLink() +
+    btn(
+      'read',
+      icon('book-open', 22) +
+        '<span class="grow"><b>Read and listen</b><small>' +
+        (['sl', 'de'].includes(c.id)
+          ? 'Try a story or paste your own text'
+          : 'Paste your own text for offline reading') +
+        '</small></span>' +
+        icon('chevron-right', 18),
+      'row',
+    ) +
     btn(
       'detailsQuiz',
       icon('headphones', 22) +
@@ -601,43 +665,56 @@ function resume() {
 function languages() {
   dialog(
     'Choose a language',
-    '<input type="search" id="langquery" placeholder="Search 45 languages" aria-label="Search languages"><div id="langresults"></div>',
+    `<input type="search" id="langquery" placeholder="Search ${Object.keys(flags).length} languages" aria-label="Search languages"><div id="regions" aria-label="Jump to region"></div><div id="langresults"></div>`,
   )
   const filter = () => {
-    const text = $('#langquery').value.toLowerCase().trim()
+    const groups = catalog(courses, state, $('#langquery').value)
+    $('#regions').innerHTML =
+      groups.length > 1
+        ? groups
+            .map(
+              ({ name }, i) =>
+                '<button data-region="' +
+                i +
+                '">' +
+                name.replace(' languages', '').replace(' courses', '') +
+                '</button>',
+            )
+            .join('')
+        : ''
+    $('#regions').onclick = (e) => {
+      const index = e.target.closest('button')?.dataset.region
+      if (index !== undefined)
+        $('#langresults').querySelectorAll('h3')[index].scrollIntoView({ block: 'start' })
+    }
     $('#langresults').innerHTML =
-      Object.values(courses)
-        .filter((x) =>
-          (
-            x.name +
-            ' ' +
-            x.id +
-            (x.id === 'nb' ? ' bokmal' : x.id === 'sl' ? ' slovene slovenščina slovenscina slovenački' : '')
-          )
-            .toLowerCase()
-            .includes(text),
+      groups
+        .map(
+          ({ name, rows }) =>
+            `<h3>${name} <small>${rows.length}</small></h3>` +
+            rows
+              .map((x) =>
+                btn(
+                  'lang:' + x.id,
+                  badge(x) +
+                    '<span class="grow"><b>' +
+                    x.name +
+                    '</b><small>' +
+                    (x.starter ? 'Starter · ' : '') +
+                    x.units.length +
+                    ' lessons · ' +
+                    (x.id === 'en' ? 'Spanish' : 'English') +
+                    ' prompts</small></span>' +
+                    (c === x ? icon('check') : ''),
+                  'row' + (c === x ? ' chosen' : ''),
+                ),
+              )
+              .join(''),
         )
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((x) =>
-          btn(
-            'lang:' + x.id,
-            badge(x) +
-              '<span class="grow"><b>' +
-              x.name +
-              '</b><small>' +
-              x.units.length +
-              ' lessons · ' +
-              (x.id === 'en' ? 'Spanish' : 'English') +
-              ' prompts</small></span>' +
-              (c === x ? icon('check') : ''),
-            'row',
-          ),
-        )
-        .join('') || '<p>No languages found.</p>'
+        .join('') || '<p role="status">No matches. Try the language name or code.</p>'
   }
   $('#langquery').oninput = filter
   filter()
-  $('#langquery').focus()
 }
 function feedbackSettings() {
   const reduced = effects.refresh()
@@ -682,7 +759,7 @@ function settings() {
     'Learning settings',
     `${voiceSummary()}${web ? web.installGuide : ''}${feedbackSettings()}<h3>Daily goal</h3><p>One finished lesson or practice session counts once. Your streak needs one session per day.</p><div class="actions goals">${[1, 2, 3, 5].map((n) => btn('goal:' + n, plural(n, 'lesson'), n === p.goal ? 'selected' : 'outline')).join('')}</div>
 
- <h3>Your data</h3><small>Saytrail 1.7.0 · ${c.units.length} ${c.name} lessons</small><p>Move placement, completed sessions and bookmarks between devices with a JSON backup. Your reminders, audio clips and voice choices stay on this device.</p>${btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('restore', 'Import backup', 'outline')}<p role="status" id="fileStatus"></p> ${btn('reminders', 'Reminders', 'outline')}`,
+ <h3>Your data</h3><small>Saytrail 1.8.0 · ${c.units.length} ${c.name} lessons</small><p>Move placement, completed sessions and bookmarks between devices with a JSON backup. Your reminders, audio clips and voice choices stay on this device.</p>${btn('export', icon('download', 18) + ' Export progress', 'outline')} ${btn('restore', 'Import backup', 'outline')}<p role="status" id="fileStatus"></p> ${btn('reminders', 'Reminders', 'outline')}`,
   )
 }
 function reminders() {
@@ -1258,7 +1335,7 @@ function answer(value) {
       ? 'Not quite. Here’s the answer.'
       : 'Not quite. We’ll try this one again.'
   $('#feedback').innerHTML =
-    `<div class="sample ${ok ? 'right' : 'wrong'}"><b>${icon(ok ? 'circle-check' : 'rotate-ccw', 21)}${heading}</b><p>${x ? '<bdi>' + esc(x.word) + '</bdi> · <bdi>' + esc(x.hint) + '</bdi> ' + sound(q.i) + btn('pronounce:' + q.i, 'Say it back', 'link') : q.kind === 'gap' ? c.weeks[r.week].gap.replace('___', r.expected) : r.expected}</p></div>${btn('next', r.queue.length ? 'Continue' : 'Finish session', 'primary wide')}`
+    `<div class="sample ${ok ? 'right' : 'wrong'}"><b>${icon(ok ? 'circle-check' : 'rotate-ccw', 21)}${heading}</b><p>${x ? '<bdi>' + esc(x.word) + '</bdi> · <bdi>' + esc(x.hint) + '</bdi> ' + sound(q.i) + btn('pronounce:' + q.i, 'Say it back', 'link') : q.kind === 'gap' ? c.weeks[r.week].gap.replace('___', r.expected) : r.expected}</p>${!ok && x ? '<p>' + esc(q.kind === 'type' ? correction(c, q.i, value, r.expected) : c.tips?.[Math.floor(q.i / 4)] || coaching(c, Math.floor(q.i / 4))) + '</p>' : ''}</div>${btn('next', r.queue.length ? 'Continue' : 'Finish session', 'primary wide')}`
   document.querySelector('[data-a="next"]').focus()
 }
 async function finish() {
@@ -1325,6 +1402,7 @@ function home() {
   render()
 }
 async function act(a, n) {
+  if (a === 'read') return reading({ c, dialog, modal, esc, speech })
   if (a === 'placement') return placement()
   if (a === 'plan') return openPlan()
   if (a === 'detailsQuiz') return comprehension()
@@ -1401,12 +1479,12 @@ async function act(a, n) {
     toast('Daily goal saved')
   }
   if (a === 'reminders') reminders()
-  if (a === 'streak')
-    dialog(
-      'Your streak',
-      daily() +
-        '<p>Complete any session each day to keep your streak. It resets after a missed day. Your learned phrases stay saved.</p>',
-    )
+  if (a === 'streak') return accountability()
+  if (a === 'practiceNow') {
+    modal.close()
+    if (stats.due.length) return begin('review')
+    return resume()
+  }
   if (a === 'all') return browseLessons()
   if (a === 'quiz') return begin('quiz', +n)
   if (a === 'filter') {
@@ -1491,14 +1569,15 @@ modal.addEventListener('close', () => {
     stopChat = null
     comparison?.close()
     comparison = null
-    if ($('#speechPanel') || $('#detailQuiz') || $('#recordedList')) speech.stop()
+    if ($('#reading') || $('#speechPanel') || $('#detailQuiz') || $('#recordedList')) speech.stop()
     modal.replaceChildren()
   }
   if (location.hash === '#reminders') history.replaceState(null, '', '#today')
 })
 async function showRoute() {
   const intent = location.hash.match(/^#placement-([a-z]{2,3})$/)?.[1]
-  if (!intent || !Object.hasOwn(courses, intent)) return render()
+  if (!intent || !catalog(courses, state).some((group) => group.rows.some((row) => row.id === intent)))
+    return render()
   history.replaceState(null, '', '#today')
   if (intent !== c.id) await update({ lang: intent })
   onlySaved = false

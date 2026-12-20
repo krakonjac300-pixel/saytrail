@@ -1,3 +1,4 @@
+import { starters } from './starters.js'
 import { addGerman } from './german.js'
 import { expand } from './topics.js'
 import { extendSlovenian } from './curriculum.js'
@@ -180,5 +181,29 @@ add(
   ['Hello', 'Please', 'Thank you', 'Goodbye', 'You are welcome', 'Grape', 'Guest', 'Girl', ...numbers],
   short,
 )
+for (const [tag, name, ...words] of starters) {
+  add(tag, name, words)
+  courses[tag.split('-')[0]].starter = true
+}
 for (const course of Object.values(courses)) expand(course)
 addGerman(courses.de)
+courses.de.variants = {
+  0: ['Guten Tag', 'Hi'],
+  2: ['Danke schön', 'Dankeschön', 'Vielen Dank'],
+  3: ['Tschüss', 'Tschüs'],
+  11: ['Es tut mir leid', 'Tut mir leid'],
+  14: ['Strasse'],
+  24: ['Ich heisse Alex', 'Mein Name ist Alex', 'Ich bin Alex'],
+  25: ['Wie heisst du', 'Wie heißen Sie', 'Wie heissen Sie'],
+  26: ['Freut mich sehr', 'Schön, dich kennenzulernen'],
+  27: ['Wo kommst du her', 'Woher kommen Sie'],
+  28: ['Einen Tisch für zwei Personen, bitte'],
+  29: ['Ich hätte gerne einen Kaffee', 'Ich möchte einen Kaffee', 'Einen Kaffee, bitte'],
+  30: ['Bitte die Rechnung'],
+  31: ['Kann ich mit Karte bezahlen', 'Kann ich per Karte zahlen'],
+  32: ['Das verstehe ich nicht'],
+  33: ['Können Sie das wiederholen', 'Kannst du das bitte wiederholen'],
+  34: ['Bitte langsamer'],
+  35: ['Können Sie mir helfen'],
+  36: ['Wo befindet sich der Bahnhof'],
+}

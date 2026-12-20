@@ -16,12 +16,38 @@ export function summary(sessions, today = day()) {
   const counts = {}
   for (const s of sessions) counts[s.date] = (counts[s.date] || 0) + 1
   let streak = 0,
-    cursor = counts[today] ? today : shift(today, -1)
-  while (counts[cursor]) {
-    streak++
-    cursor = shift(cursor, -1)
+    best = 0,
+    previous,
+    protection = false
+  const rests = []
+  function gap(next) {
+    if (!previous || shift(previous, 1) === next) return
+    if (protection && shift(previous, 2) === next) {
+      rests.push(shift(previous, 1))
+    } else streak = 0
+    protection = false
   }
-  return { counts, streak, total: sessions.length, done: counts[today] || 0 }
+  for (const date of Object.keys(counts)
+    .filter((d) => d <= today)
+    .sort()) {
+    gap(date)
+    streak++
+    if (streak % 7 === 0) protection = true
+    best = Math.max(best, streak)
+    previous = date
+  }
+  if (previous !== today) gap(today)
+  const recent = Array.from({ length: 7 }, (_, i) => counts[shift(today, -i)] || 0)
+  return {
+    counts,
+    streak,
+    best,
+    protection,
+    rests,
+    days: recent.filter(Boolean).length,
+    total: sessions.length,
+    done: counts[today] || 0,
+  }
 }
 export function analyze(course, sessions, today = day(), placements = {}) {
   const cards = {},
@@ -45,7 +71,16 @@ export function analyze(course, sessions, today = day(), placements = {}) {
       if (old) old.last = s.date
       if (old && !delayed && a.ok) continue
       const level = a.ok ? Math.min((old?.level || 0) + 1, 5) : 0
-      cards[a.i] = { i: a.i, level, last: s.date, next: shift(s.date, [0, 1, 3, 7, 14, 30][level]) }
+      // Repeated misses shorten the next intervals. Independent writing rebuilds confidence.
+      const lapses = a.ok
+        ? Math.max(0, (old?.lapses || 0) - (a.typed && old?.level >= 1 ? 1 : 0))
+        : Math.min(3, (old?.lapses || 0) + 1)
+      const base = [0, 1, 3, 7, 14, 30][level]
+      const interval =
+        level < 2
+          ? base
+          : Math.max(1, Math.round(base * (1 - 0.2 * lapses) * (a.typed && level >= 3 ? 1.25 : 1)))
+      cards[a.i] = { i: a.i, level, lapses, last: s.date, next: shift(s.date, interval) }
     }
   }
   const sorted = Object.values(cards).sort((a, b) => a.next.localeCompare(b.next) || a.level - b.level)
@@ -68,7 +103,7 @@ export function normalize(value, id) {
     .replace(/[.,!?¿¡。？！،؟।]/gu, '')
     .replace(/[’‘ʼ]/g, "'")
     .replace(/\s+/gu, ' ')
-  return (id === 'tlh' ? text : text.toLocaleLowerCase(id === 'tr' ? 'tr' : 'en')).trim()
+  return (id === 'tlh' ? text : text.toLocaleLowerCase(id === 'tr' || id === 'az' ? id : 'en')).trim()
 }
 export function shuffle(list) {
   const copy = [...list]
@@ -115,7 +150,7 @@ export function message(course, sessions, now, follow = false, placements) {
           ? 'Try “' + course.units[next][0] + '”'
           : 'Pick four phrases to review'
   const intro = streak
-    ? 'You practiced ' + streak + (streak === 1 ? ' day' : ' days') + ' in a row.'
+    ? 'You have a ' + streak + ' day streak.'
     : ['A little practice fits here.', 'Ready for a quick round?', 'Let’s try a few words together.'][
         now.getDate() % 3
       ]
@@ -148,6 +183,24 @@ export function reminderStage(prefs, sessions, now, first) {
     !sessions.some((s) => s.date === day(now))
     ? 'follow'
     : null
+}
+export function correction(c, i, input, expected) {
+  const clean = (s) => normalize(s, c.id)
+  const answer = clean(input),
+    target = clean(expected)
+  if (answer.normalize('NFD').replace(/\p{M}/gu, '') === target.normalize('NFD').replace(/\p{M}/gu, ''))
+    return 'Check the accent marks. They can change the meaning.'
+  const a = answer.split(' '),
+    b = target.split(' ')
+  if (a.slice().sort().join(' ') === b.slice().sort().join(' '))
+    return 'You have the words. Compare their order with the example.'
+  if (b.length > 1) {
+    const j = b.findIndex((t, k) => a[k] !== t)
+    if (j === -1) return 'The example ends sooner. Check the last few words.'
+    if (!a[j]) return 'The next word in the example is “' + b[j] + '”.'
+    return 'Compare word ' + (j + 1) + ' with “' + b[j] + '” in the example.'
+  }
+  return 'Compare the spelling, then say the whole word from memory.'
 }
 export function accepts(course, i, answer, expected, producing) {
   const choices = [expected, ...(producing ? course.variants?.[i] || [] : [])]

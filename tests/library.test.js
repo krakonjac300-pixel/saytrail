@@ -8,7 +8,7 @@ import { pronunciation } from '../public/speech.js'
 import { compareVoice } from '../public/recorder.js'
 import { readFileSync } from 'node:fs'
 
-test('All 45 libraries have contiguous chapters and four distinct cards per lesson', () => {
+test('All 72 libraries have contiguous chapters and four distinct cards per lesson', () => {
   let total = 0
   for (const c of Object.values(courses)) {
     const labels = new Set()
@@ -38,7 +38,7 @@ test('All 45 libraries have contiguous chapters and four distinct cards per less
       }
     }
   }
-  assert.equal(total, 23476)
+  assert.equal(total, 26321)
 })
 test('Completed supplemental lessons count towards progress without bypassing a Slovenian checkpoint', () => {
   const sl = courses.sl

@@ -230,41 +230,26 @@ dialog header,
   padding: 9px 14px;
 }
 .badge {
-  display: inline-grid;
-  place-items: center;
+  width: 28px;
+  height: 21px;
   flex-shrink: 0;
-  width: 27px;
-  height: 19px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #192c4620;
+  overflow: hidden;
+}
+#langresults h3 {
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#langresults .chosen {
   background: var(--pale);
   color: var(--blue);
-  font-size: 10px;
-  font-weight: 800;
-  font-style: normal;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px #192c4610;
 }
-.es {
-  background: linear-gradient(#ec4246 25%, #ffce32 25% 75%, #ec4246 75%);
-}
-.es:after {
-  content: '';
-  width: 4px;
-  height: 6px;
-  background: #d7543e;
-  border-radius: 0 0 4px 4px;
-  margin-right: 10px;
-}
-.fr {
-  background: linear-gradient(90deg, #2c4fa9 33%, white 33% 67%, #ed5054 67%);
-}
-.it {
-  background: linear-gradient(90deg, #169a72 33%, white 33% 67%, #ed5054 67%);
-}
-.de {
-  background: linear-gradient(#25252b 33%, #ee4440 33% 67%, #ffce32 67%);
-}
-.ja {
-  background: radial-gradient(circle, #d53548 32%, white 34%);
+#langresults .badge {
+  width: 32px;
+  height: 24px;
 }
 .hero {
   border-radius: 26px;
@@ -1012,18 +997,6 @@ article .scenario {
   font-weight: 200 800;
   font-display: swap;
   unicode-range: U+0100-024F;
-}
-.badge.sl {
-  background: linear-gradient(white 33%, #1457c7 33% 67%, #e84045 67%);
-}
-.badge.sl:after {
-  content: '';
-  margin-right: 12px;
-  margin-bottom: 4px;
-  width: 7px;
-  height: 8px;
-  clip-path: polygon(0 0, 100% 0, 95% 70%, 50% 100%, 5% 70%);
-  background: linear-gradient(#235498 45%, white 45% 65%, #235498 65%);
 }
 .miniPip {
   display: none;
@@ -2124,6 +2097,116 @@ button:active {
   min-height: 42px;
   gap: 5px;
   font-variant-numeric: tabular-nums;
+}
+.goalStrip {
+  display: flex;
+  width: 100%;
+  margin: 0 0 16px;
+  gap: 12px;
+  padding: 8px 12px;
+  min-height: 44px;
+  background: #fff6e9;
+  color: #803509;
+  font-size: 13px;
+  border-radius: 14px;
+  align-items: center;
+}
+.goalStrip progress {
+  flex: 1;
+  min-width: 12px;
+  height: 10px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffe2ba;
+  accent-color: #e26721;
+}
+.goalStrip progress::-webkit-progress-bar {
+  background: #ffe2ba;
+}
+.goalStrip progress::-webkit-progress-value {
+  background: #e26721;
+  border-radius: 10px;
+}
+#reading textarea {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #aebacc;
+  border-radius: 12px;
+}
+#reading label {
+  display: inline-block;
+  margin: 12px 0;
+}
+#reading .wide {
+  margin: 6px 0;
+}
+#reading summary,
+.habit ~ details summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 700;
+}
+#reading input[type='checkbox'] {
+  width: auto;
+}
+.situation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+#situation {
+  min-width: 0;
+  flex: 1;
+  background: var(--pale);
+  color: var(--ink);
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+}
+#regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#regions button {
+  background: var(--pale);
+  color: #254caa;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+#langresults h3 {
+  scroll-margin: 72px;
+}
+.habit {
+  background: #fff3e3;
+  color: #823305;
+  padding: 18px;
+  border-radius: 18px;
+  margin: 12px 0;
+}
+.habit b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+}
+#invite {
+  width: 100%;
+  font: inherit;
+  margin: 10px 0;
+}
+.top .streak.goalMet {
+  border-color: #e67521;
+  box-shadow: 0 0 0 2px #fff3e3;
 }
 .placementLink {
   width: 100%;
